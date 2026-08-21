@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Console | Francis Kamau</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js" defer></script>
+</head>
+<body class="admin-body">
+    <main class="admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="eyebrow">Portfolio ops</p>
+                <h1>Admin Console</h1>
+                <p>Edit content, publish notes, and watch the tiny traffic counter pretend it owns a clipboard.</p>
+            </div>
+            <div class="admin-header-actions">
+                <a class="admin-button" href="Index.html">Portfolio</a>
+                <a class="admin-button" href="blog.html">Blog</a>
+                <button class="admin-button danger" id="logout-button" type="button">Lock</button>
+            </div>
+        </header>
+
+        <section id="login-panel" class="admin-card">
+            <h2>Access</h2>
+            <form id="login-form" class="admin-form">
+                <label class="admin-field">
+                    <span>PIN</span>
+                    <input id="admin-pin" type="password" autocomplete="current-password" minlength="6" required>
+                </label>
+                <button class="admin-button primary" type="submit">Unlock</button>
+            </form>
+            <p class="admin-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="console-panel" class="hidden">
+            <p class="admin-status" role="status" aria-live="polite"></p>
+
+            <div class="admin-grid">
+                <section class="admin-card">
+                    <h2>Profile</h2>
+                    <div id="profile-editor"></div>
+                </section>
+
+                <section class="admin-card">
+                    <h2>Projects</h2>
+                    <div id="project-tabs" class="admin-tabs"></div>
+                    <div id="project-editor"></div>
+                </section>
+
+                <section class="admin-card">
+                    <h2>Blog</h2>
+                    <div id="post-tabs" class="admin-tabs"></div>
+                    <div id="post-editor"></div>
+                </section>
+
+                <section class="admin-card">
+                    <h2>Traffic</h2>
+                    <div id="traffic-panel"></div>
+                </section>
+
+                <section class="admin-card admin-card-wide">
+                    <h2>Data</h2>
+                    <div id="json-tools"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/content-store.js"></script>
+    <script src="assets/js/analytics.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>

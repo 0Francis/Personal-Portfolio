@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initTypewriter() {
-    const titles = [
+    const titles = window.PortfolioStore?.getContent?.().profile?.titles || [
         'Product Engineer',
         'Full-Stack Developer', 
         'Clean Energy Innovator'

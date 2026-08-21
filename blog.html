@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog | Francis Kamau</title>
+    <meta name="description" content="Thoughts, projects, journey notes, and engineering updates from Francis Kamau.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js" defer></script>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <a href="Index.html" class="flex items-center text-xl font-bold gradient-text">Francis Kamau</a>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="Index.html#projects" class="text-gray-700 hover:text-blue-600 transition">Projects</a>
+                    <a href="blog.html" class="text-gray-700 hover:text-blue-600 transition">Blog</a>
+                    <a href="admin.html" class="text-gray-700 hover:text-blue-600 transition">Admin</a>
+                    <a href="Index.html#contact" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="blog-shell">
+        <header class="blog-header">
+            <p class="eyebrow">Field notes</p>
+            <h1>Thoughts, builds, and tiny postmortems.</h1>
+            <p>Writing about software, clean energy, experiments, lessons, and the occasional decision that looked wise after coffee.</p>
+        </header>
+
+        <div class="blog-layout">
+            <aside id="blog-list" class="blog-list" aria-label="Blog posts"></aside>
+            <article id="blog-article" class="blog-article"></article>
+        </div>
+    </main>
+
+    <script src="assets/js/content-store.js"></script>
+    <script src="assets/js/analytics.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        if (typeof feather !== "undefined") feather.replace();
+      });
+    </script>
+</body>
+</html>
