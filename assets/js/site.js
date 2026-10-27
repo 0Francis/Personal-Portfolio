@@ -13,7 +13,9 @@ function track(type, target) {
   fetch('/api/traffic', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, target }) }).catch(() => {});
 }
 const pageName = location.pathname === '/blog.html' ? 'blog' : 'home';
-if (location.hash.includes('invite_token=')) {
+if (location.hash.includes('recovery_token=')) {
+  location.replace(`/admin.html${location.search}${location.hash}`);
+} else if (location.hash.includes('invite_token=')) {
   const result = await handleAuthCallback().catch(() => null);
   if (result?.type === 'invite' && result.token) {
     sessionStorage.setItem('portfolio-invite-token', result.token);

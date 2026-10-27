@@ -1,5 +1,5 @@
 import { initialContent } from './content.js';
-import { acceptInvite, getUser, handleAuthCallback, logout, onAuthChange } from '@netlify/identity';
+import { acceptInvite, getUser, handleAuthCallback, logout, onAuthChange, requestPasswordRecovery, updateUser } from '@netlify/identity';
 
 const $ = selector => document.querySelector(selector);
 const gate = $('#admin-gate');
@@ -8,6 +8,7 @@ const status = $('#admin-status');
 let content = structuredClone(initialContent);
 let selectedId = null;
 let inviteToken = null;
+let recoveryMode = false;
 const schemas = {
   projects: [['title','Title','text'],['year','Year','text'],['type','Category','text'],['description','Description','textarea'],['tools','Tools','text'],['image','Image path','text'],['link','Project URL','url'],['featured','Featured on home','checkbox']],
   experience: [['role','Role','text'],['company','Organization','text'],['period','Period','text'],['location','Location','text'],['description','Description','textarea']],
@@ -18,6 +19,16 @@ const items = () => content[kind()];
 const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 $('#login').addEventListener('click', () => $('#login-form').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+$('#show-recovery').addEventListener('click', () => {
+  $('#login-form').hidden = true;
+  $('#recovery-request-form').hidden = false;
+  status.textContent = '';
+});
+$('#back-to-login').addEventListener('click', () => {
+  $('#recovery-request-form').hidden = true;
+  $('#login-form').hidden = false;
+  status.textContent = '';
+});
 $('#logout').addEventListener('click', async () => { await logout(); });
 $('#login-form').addEventListener('submit', async event => {
   event.preventDefault(); status.textContent = 'Signing in…';
@@ -33,8 +44,37 @@ $('#invite-form').addEventListener('submit', async event => {
   try { await acceptInvite(inviteToken, password); sessionStorage.removeItem('portfolio-invite-token'); inviteToken = null; await refreshAuth(); }
   catch (error) { status.textContent = error.message; }
 });
+$('#recovery-request-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const email = new FormData(event.currentTarget).get('email');
+  try {
+    await requestPasswordRecovery(email);
+    status.textContent = 'If that email belongs to an account, a reset link is on its way.';
+  } catch {
+    status.textContent = 'Could not request a reset link. Please try again shortly.';
+  }
+});
+$('#reset-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const password = form.get('password');
+  if (password !== form.get('confirm')) { status.textContent = 'Those passwords do not match.'; return; }
+  try {
+    await updateUser({ password });
+    recoveryMode = false;
+    $('#reset-form').hidden = true;
+    status.textContent = 'Password updated. Signing you in...';
+    await refreshAuth();
+  } catch (error) { status.textContent = error.message; }
+});
 onAuthChange(async event => {
   if (event === 'logout') { panel.hidden = true; gate.hidden = false; $('#logout').hidden = true; $('#login').hidden = false; status.textContent = 'Signed out.'; }
+  else if (event === 'recovery') {
+    recoveryMode = true;
+    gate.hidden = false; panel.hidden = true;
+    $('#login-form').hidden = true; $('#invite-form').hidden = true; $('#recovery-request-form').hidden = true; $('#reset-form').hidden = false;
+    status.textContent = '';
+  }
   else await refreshAuth();
 });
 
@@ -111,4 +151,8 @@ async function loadTraffic() {
 const callback = location.hash ? await handleAuthCallback().catch(error => { status.textContent = error.message; return null; }) : null;
 inviteToken = callback?.type === 'invite' ? callback.token : sessionStorage.getItem('portfolio-invite-token');
 if (inviteToken) { $('#login-form').hidden = true; $('#invite-form').hidden = false; }
-refreshAuth();
+if (callback?.type === 'recovery') {
+  recoveryMode = true;
+  gate.hidden = false; panel.hidden = true;
+  $('#login-form').hidden = true; $('#invite-form').hidden = true; $('#recovery-request-form').hidden = true; $('#reset-form').hidden = false;
+} else if (!recoveryMode) refreshAuth();
