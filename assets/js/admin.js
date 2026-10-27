@@ -29,7 +29,20 @@ $('#back-to-login').addEventListener('click', () => {
   $('#login-form').hidden = false;
   status.textContent = '';
 });
-$('#show-bootstrap').addEventListener('click', () => {
+$('#show-bootstrap').addEventListener('click', async () => {
+  status.textContent = 'Checking owner setup...';
+  let setup;
+  try { setup = await api('/api/auth/bootstrap'); }
+  catch {
+    status.textContent = 'Setup service not found. Deploy the latest site to Netlify, then try again.';
+    return;
+  }
+  if (!setup.available) {
+    status.textContent = setup.reason === 'complete'
+      ? 'Owner setup is already complete. Sign in with your admin email and password.'
+      : 'Setup is not configured. Add PORTFOLIO_ADMIN_EMAIL and a 32+ character PORTFOLIO_ADMIN_BOOTSTRAP_SECRET in Netlify, then redeploy.';
+    return;
+  }
   $('#login-form').hidden = true;
   $('#show-bootstrap').hidden = true;
   $('#bootstrap-form').hidden = false;
@@ -179,7 +192,3 @@ if (callback?.type === 'recovery') {
   gate.hidden = false; panel.hidden = true;
   $('#login-form').hidden = true; $('#invite-form').hidden = true; $('#recovery-request-form').hidden = true; $('#reset-form').hidden = false;
 } else if (!recoveryMode) refreshAuth();
-
-api('/api/auth/bootstrap').then(({ available }) => {
-  if (available && !inviteToken && !recoveryMode) $('#show-bootstrap').hidden = false;
-}).catch(() => {});

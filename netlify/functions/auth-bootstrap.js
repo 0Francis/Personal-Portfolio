@@ -21,7 +21,11 @@ export default async request => {
 
   if (request.method === 'GET') {
     const complete = await store.get('owner-bootstrap-complete');
-    return Response.json({ available: Boolean(email && secret.length >= 32 && !complete) }, { headers: { 'Cache-Control': 'no-store' } });
+    const configured = Boolean(email && secret.length >= 32);
+    return Response.json({
+      available: configured && !complete,
+      reason: complete ? 'complete' : configured ? 'ready' : 'configuration'
+    }, { headers: { 'Cache-Control': 'no-store' } });
   }
   if (request.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
 
