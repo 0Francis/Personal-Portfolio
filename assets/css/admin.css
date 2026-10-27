@@ -1,0 +1,4 @@
+.field-check{display:flex;align-items:center;gap:9px;margin:10px 0 16px;font-size:14px}
+.field-check input{width:17px;height:17px;accent-color:var(--green)}
+.auth-form{max-width:420px;margin-top:20px}
+.auth-form .button{margin-top:8px}

@@ -1,22 +1,21 @@
 {
   "name": "francis-kamau-portfolio",
-  "version": "1.0.0",
-  "description": "Personal portfolio website for Francis Kamau - Product Engineer & Systems Architect",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "description": "Francis Kamau's portfolio, project notes, and private content studio.",
   "scripts": {
     "dev": "netlify dev",
-    "build": "echo 'Static site - no build required'",
-    "test": "echo 'Run manual tests per README checklist'"
+    "build": "vite build && node scripts/copy-assets.js",
+    "preview": "vite preview",
+    "test": "node --test"
   },
-  "keywords": [
-    "portfolio",
-    "static-site",
-    "tailwindcss",
-    "netlify"
-  ],
-  "author": "Francis Kamau <167431518+0Francis@users.noreply.github.com>",
-  "license": "MIT",
+  "dependencies": {
+    "@netlify/blobs": "^9.1.0",
+    "@netlify/identity": "^2.0.0"
+  },
   "devDependencies": {
-    "netlify-cli": "^17.0.0"
+    "netlify-cli": "^26.0.0",
+    "vite": "^7.0.0"
   }
 }
