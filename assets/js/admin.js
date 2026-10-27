@@ -1,5 +1,5 @@
 import { initialContent } from './content.js';
-import { acceptInvite, getUser, handleAuthCallback, login, logout, onAuthChange } from '@netlify/identity';
+import { acceptInvite, getUser, handleAuthCallback, logout, onAuthChange } from '@netlify/identity';
 
 const $ = selector => document.querySelector(selector);
 const gate = $('#admin-gate');
@@ -22,7 +22,7 @@ $('#logout').addEventListener('click', async () => { await logout(); });
 $('#login-form').addEventListener('submit', async event => {
   event.preventDefault(); status.textContent = 'Signing in…';
   const form = new FormData(event.currentTarget);
-  try { await login(form.get('email'), form.get('password')); await refreshAuth(); }
+  try { await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: form.get('email'), password: form.get('password') }) }); await refreshAuth(); }
   catch (error) { status.textContent = error.message; }
 });
 $('#invite-form').addEventListener('submit', async event => {

@@ -1,6 +1,11 @@
 import { getUser } from '@netlify/identity';
 import { getStore } from '@netlify/blobs';
 
+export const config = {
+  path: '/api/traffic',
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+};
+
 const dayKey = date => date.toISOString().slice(0, 10);
 const isAdmin = async () => {
   const user = await getUser();

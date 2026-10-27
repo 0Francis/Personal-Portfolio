@@ -1,6 +1,12 @@
 import { getUser } from '@netlify/identity';
 import { getStore } from '@netlify/blobs';
 import defaults from './content-default.json' with { type: 'json' };
+import { restoreMissingExperience } from './content-migrations.js';
+
+export const config = {
+  path: '/api/content',
+  rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+};
 
 const isAdmin = async () => {
   const user = await getUser();
@@ -14,7 +20,13 @@ export default async request => {
     const adminView = new URL(request.url).searchParams.get('admin') === '1';
     const authorized = adminView && await isAdmin();
     if (adminView && !authorized) return Response.json({ error: 'Admin access required' }, { status: 403 });
-    const data = await store.get('content', { type: 'json' }) || structuredClone(defaults);
+    let data = await store.get('content', { type: 'json' });
+    if (!data) data = structuredClone(defaults);
+    else if (!await store.get('migration:experience-v2')) {
+      data = restoreMissingExperience(data, defaults);
+      await store.setJSON('content', data);
+      await store.set('migration:experience-v2', 'complete');
+    }
     if (!authorized) data.posts = data.posts.filter(post => post.published);
     return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
   }
