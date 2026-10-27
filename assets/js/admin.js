@@ -16,6 +16,7 @@ const schemas = {
 const kind = () => $('#content-kind').value;
 const items = () => content[kind()];
 const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 $('#login').addEventListener('click', () => $('#login-form').scrollIntoView({ behavior: 'smooth', block: 'center' }));
 $('#logout').addEventListener('click', async () => { await logout(); });
 $('#login-form').addEventListener('submit', async event => {
@@ -33,20 +34,25 @@ $('#invite-form').addEventListener('submit', async event => {
   catch (error) { status.textContent = error.message; }
 });
 onAuthChange(async event => {
-  if (event === 'logout') { panel.hidden = true; gate.hidden = false; $('#logout').hidden = true; status.textContent = 'Signed out.'; }
+  if (event === 'logout') { panel.hidden = true; gate.hidden = false; $('#logout').hidden = true; $('#login').hidden = false; status.textContent = 'Signed out.'; }
   else await refreshAuth();
 });
+
 async function api(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
   return response.status === 204 ? null : response.json();
 }
+
 async function refreshAuth() {
   const user = await getUser();
   if (!user) { gate.hidden = false; panel.hidden = true; return; }
-  try { content = await api('/api/content?admin=1'); gate.hidden = true; panel.hidden = false; $('#login').hidden = true; $('#logout').hidden = false; renderList(); }
-  catch (error) { gate.hidden = false; panel.hidden = true; status.textContent = error.message; }
+  try {
+    content = await api('/api/content?admin=1');
+    gate.hidden = true; panel.hidden = false; $('#login').hidden = true; $('#logout').hidden = false; renderList();
+  } catch (error) { gate.hidden = false; panel.hidden = true; status.textContent = error.message; }
 }
+
 function renderList() {
   const select = $('#item-list');
   select.innerHTML = items().map(item => `<option value="${html(item.id)}">${html(item.title || item.role || 'Untitled')}${item.published === false ? ' (draft)' : ''}</option>`).join('');
@@ -54,6 +60,7 @@ function renderList() {
   select.value = selectedId || '';
   renderForm();
 }
+
 function renderForm() {
   const item = items().find(entry => entry.id === selectedId);
   $('#fields').innerHTML = (item ? schemas[kind()] : []).map(([key,label,type]) => {
@@ -63,6 +70,7 @@ function renderForm() {
   }).join('');
   $('#delete-item').disabled = !item;
 }
+
 $('#content-kind').addEventListener('change', () => { selectedId = null; renderList(); });
 $('#item-list').addEventListener('change', event => { selectedId = event.target.value; renderForm(); });
 $('#new-item').addEventListener('click', () => {
@@ -89,6 +97,7 @@ document.querySelectorAll('.tab').forEach(button => button.addEventListener('cli
   if (button.dataset.tab === 'analytics') loadTraffic();
 }));
 $('#refresh-traffic').addEventListener('click', loadTraffic);
+
 async function loadTraffic() {
   const target = $('#traffic-summary'); target.innerHTML = '<p class="muted">Loading…</p>';
   try {
@@ -98,6 +107,7 @@ async function loadTraffic() {
     target.innerHTML = `<div class="metric"><strong>${data.pageviews}</strong><span>PAGEVIEWS</span></div><div class="metric"><strong>${data.outbound}</strong><span>OUTBOUND CLICKS</span></div><div class="metric"><strong>${Object.keys(data.daily).length}</strong><span>ACTIVE DAYS</span></div><div class="daily-bars">${days.map(([date,value]) => `<div class="bar-col" title="${date}: ${value}"><div class="bar" style="height:${Math.max(2,value/max*100)}%"></div><span>${date.slice(8)}</span></div>`).join('')}</div>`;
   } catch (error) { target.innerHTML = `<p class="muted">${html(error.message)}</p>`; }
 }
+
 const callback = location.hash ? await handleAuthCallback().catch(error => { status.textContent = error.message; return null; }) : null;
 inviteToken = callback?.type === 'invite' ? callback.token : sessionStorage.getItem('portfolio-invite-token');
 if (inviteToken) { $('#login-form').hidden = true; $('#invite-form').hidden = false; }
