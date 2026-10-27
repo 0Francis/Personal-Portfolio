@@ -14,9 +14,10 @@ Netlify Dev serves the site and functions. Blob persistence and Identity authori
 ## Deployment setup
 
 1. Connect the repository to Netlify. Build command is `npm run build`; publish directory is `dist`; functions are in `netlify/functions`.
-2. Enable Netlify Identity and set registration to invite-only. Invite the account that will manage the portfolio.
-3. Add `PORTFOLIO_ADMIN_EMAIL` as a Functions-scoped environment variable and set it to that account's email.
-4. Deploy, sign in at `/admin.html`, and test that signed-out content writes and traffic reads return `403`.
+2. Enable Netlify Identity and keep registration invite-only.
+3. Add `PORTFOLIO_ADMIN_EMAIL` as a Functions-scoped environment variable. For first-time setup, also add `PORTFOLIO_ADMIN_BOOTSTRAP_SECRET` as a randomly generated secret with at least 32 characters.
+4. Redeploy, open `/admin.html`, select **First-time owner setup**, enter the setup secret, and choose your account password. The server creates or confirms the allowlisted Identity user and locks bootstrap after success.
+5. Remove `PORTFOLIO_ADMIN_BOOTSTRAP_SECRET` from Netlify and redeploy. Sign in normally at `/admin.html`; signed-out content writes and traffic reads should return `403`.
 
 Netlify Blobs persistence requires a deployed Netlify context or correctly linked local CLI environment. Do not use browser-only role checks as authorization.
 

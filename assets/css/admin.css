@@ -2,3 +2,4 @@
 .field-check input{width:17px;height:17px;accent-color:var(--green)}
 .auth-form{max-width:420px;margin-top:20px}
 .auth-form .button{margin-top:8px}
+.auth-form .text-link{border:0;background:transparent;color:var(--green);padding-inline:0;cursor:pointer}

@@ -29,6 +29,17 @@ $('#back-to-login').addEventListener('click', () => {
   $('#login-form').hidden = false;
   status.textContent = '';
 });
+$('#show-bootstrap').addEventListener('click', () => {
+  $('#login-form').hidden = true;
+  $('#show-bootstrap').hidden = true;
+  $('#bootstrap-form').hidden = false;
+  status.textContent = '';
+});
+$('#cancel-bootstrap').addEventListener('click', () => {
+  $('#bootstrap-form').hidden = true;
+  $('#login-form').hidden = false;
+  status.textContent = '';
+});
 $('#logout').addEventListener('click', async () => { await logout(); });
 $('#login-form').addEventListener('submit', async event => {
   event.preventDefault(); status.textContent = 'Signing in…';
@@ -53,6 +64,18 @@ $('#recovery-request-form').addEventListener('submit', async event => {
   } catch {
     status.textContent = 'Could not request a reset link. Please try again shortly.';
   }
+});
+$('#bootstrap-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const secret = form.get('secret');
+  const password = form.get('password');
+  if (password !== form.get('confirm')) { status.textContent = 'Those passwords do not match.'; return; }
+  try {
+    await api('/api/auth/bootstrap', { method: 'POST', body: JSON.stringify({ secret, password }) });
+    event.currentTarget.reset();
+    await refreshAuth();
+  } catch (error) { status.textContent = error.message; }
 });
 $('#reset-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -156,3 +179,7 @@ if (callback?.type === 'recovery') {
   gate.hidden = false; panel.hidden = true;
   $('#login-form').hidden = true; $('#invite-form').hidden = true; $('#recovery-request-form').hidden = true; $('#reset-form').hidden = false;
 } else if (!recoveryMode) refreshAuth();
+
+api('/api/auth/bootstrap').then(({ available }) => {
+  if (available && !inviteToken && !recoveryMode) $('#show-bootstrap').hidden = false;
+}).catch(() => {});
