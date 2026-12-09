@@ -1,0 +1,144 @@
+{
+  "profile": {
+    "name": "Francis Kamau",
+    "headline": "Software, minus the drama.",
+    "intro": "I'm Francis, a software developer in training who likes turning messy, real-world problems into useful tools. Currently studying BIT, building things, and asking computers nicely.",
+    "location": "Nairobi, KE",
+    "email": "francis.kamauw@outlook.com",
+    "availability": "Available for good work",
+    "socials": {
+      "github": "https://github.com/0Francis",
+      "linkedin": ""
+    }
+  },
+  "projects": [
+    {
+      "id": "patient-management",
+      "title": "Patient Management System",
+      "year": "2024",
+      "type": "WEB APP",
+      "summary": "",
+      "description": "A Django and PostgreSQL app for patient registration, clinical records, and structured health assessments. Includes BMI calculation, conditional assessment flows, and searchable patient records.",
+      "tools": [
+        "Django",
+        "Python",
+        "PostgreSQL"
+      ],
+      "image": "/assets/images/students.jpg",
+      "imageAlt": "",
+      "links": {},
+      "featured": true,
+      "order": 1
+    },
+    {
+      "id": "p2pesa",
+      "title": "P2Pesa",
+      "year": "2026",
+      "type": "OPEN SOURCE / HACKATHON",
+      "summary": "",
+      "description": "A decentralized reputation and verification platform for Bitcoin peer-to-peer agents in Kenya, built around Nostr, Bitcoin, and Lightning-backed reviews.",
+      "tools": [
+        "Bitcoin",
+        "Lightning",
+        "Nostr"
+      ],
+      "image": "/assets/images/barqata.jpeg",
+      "imageAlt": "",
+      "links": {},
+      "featured": true,
+      "order": 2
+    },
+    {
+      "id": "airtel-automation",
+      "title": "IT Reporting Automation",
+      "year": "2026",
+      "type": "AUTOMATION / DATA",
+      "summary": "",
+      "description": "A Python desktop ETL tool for Excel ticket data: cleaning records, classifying issues, and calculating MTTR, SLA, and operational metrics.",
+      "tools": [
+        "Python",
+        "pandas",
+        "NumPy",
+        "Tkinter"
+      ],
+      "image": "",
+      "imageAlt": "",
+      "links": {},
+      "featured": true,
+      "order": 3
+    },
+    {
+      "id": "rent-management-ios",
+      "title": "Rent Management for iOS",
+      "year": "2025",
+      "type": "MOBILE APP",
+      "summary": "",
+      "description": "A Swift prototype for property owners and tenants to manage rental units, payments, and property information.",
+      "tools": [
+        "Swift",
+        "iOS"
+      ],
+      "image": "/assets/images/rentmate.png",
+      "imageAlt": "",
+      "links": {},
+      "featured": false,
+      "order": 4
+    }
+  ],
+  "experience": [
+    {
+      "id": "barqata",
+      "role": "Co-founder & Software Engineer",
+      "company": "Barqata Enterprise",
+      "period": "Sep 2025 - Present",
+      "location": "Kenya",
+      "description": "Co-founded a technology venture serving smallholder farmers in Kenya's ASAL regions. Designed and developed a digital system connecting clean energy, IoT irrigation, cold storage, processing, and market access workflows for centralized monitoring and data-informed decisions.",
+      "order": 1
+    },
+    {
+      "id": "airtel",
+      "role": "IT Engineering Attachment",
+      "company": "Airtel Kenya",
+      "period": "Jan 2026 - Mar 2026",
+      "location": "Kenya",
+      "description": "Supported enterprise IT operations, troubleshooting, and end-user support. Built Python automation and a desktop ETL tool to process Excel ticket data, classify issues, and report MTTR, SLA, ticket volumes, and fault-rate metrics.",
+      "order": 2
+    },
+    {
+      "id": "strathmore-labs",
+      "role": "Laboratory Technician Intern",
+      "company": "Strathmore University",
+      "period": "Nov 2025 - Present",
+      "location": "Nairobi, Kenya",
+      "description": "Maintain day-to-day operations across university computing labs. Diagnose hardware, software, and operating-system issues, provide first-line support, assist with lab setup and equipment workflows, and help keep facilities ready for teaching.",
+      "order": 3
+    },
+    {
+      "id": "future-interns",
+      "role": "Data Science & Analytics Intern",
+      "company": "Future Interns",
+      "period": "Apr 2026 - May 2026",
+      "location": "Remote",
+      "description": "Cleaned, transformed, and analysed sales, customer-churn, and bank-marketing datasets using Python, SQL, Excel, and Power BI. Built analytical outputs and dashboards to communicate patterns and data-informed recommendations.",
+      "order": 4
+    },
+    {
+      "id": "strathmore-business-club",
+      "role": "Partnerships & Sponsorships Director",
+      "company": "Strathmore Business Club",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported partner acquisition, stakeholder engagement, negotiations, and event organization. Helped secure KES 120,000+ in event support and 5+ partners, including ONAMA Foundations, ICEA, TSAVO Real Estate, and Utafiti SACCO.",
+      "order": 5
+    },
+    {
+      "id": "strathmore-computer-engineering",
+      "role": "Finance Executive Member",
+      "company": "Strathmore Computer Engineering Association",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported budgeting, financial planning, reporting, and event organization; assisted with securing and managing KES 100,000+ for events.",
+      "order": 6
+    }
+  ]
+}

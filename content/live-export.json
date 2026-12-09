@@ -1,0 +1,118 @@
+{
+  "projects": [
+    {
+      "id": "patient-management",
+      "title": "Patient Management System",
+      "year": "2024",
+      "type": "WEB APP",
+      "description": "A Django and PostgreSQL app for patient registration, clinical records, and structured health assessments. Includes BMI calculation, conditional assessment flows, and searchable patient records.",
+      "tools": "Django · Python · PostgreSQL",
+      "image": "/assets/images/students.jpg",
+      "link": "",
+      "featured": true
+    },
+    {
+      "id": "p2pesa",
+      "title": "P2Pesa",
+      "year": "2026",
+      "type": "OPEN SOURCE / HACKATHON",
+      "description": "A decentralized reputation and verification platform for Bitcoin peer-to-peer agents in Kenya, built around Nostr, Bitcoin, and Lightning-backed reviews.",
+      "tools": "Bitcoin · Lightning · Nostr",
+      "image": "/assets/images/barqata.jpeg",
+      "link": "",
+      "featured": true
+    },
+    {
+      "id": "airtel-automation",
+      "title": "IT Reporting Automation",
+      "year": "2026",
+      "type": "AUTOMATION / DATA",
+      "description": "A Python desktop ETL tool for Excel ticket data: cleaning records, classifying issues, and calculating MTTR, SLA, and operational metrics.",
+      "tools": "Python · pandas · NumPy · Tkinter",
+      "image": "",
+      "link": "",
+      "featured": true
+    },
+    {
+      "id": "rent-management-ios",
+      "title": "Rent Management for iOS",
+      "year": "2025",
+      "type": "MOBILE APP",
+      "description": "A Swift prototype for property owners and tenants to manage rental units, payments, and property information.",
+      "tools": "Swift · iOS",
+      "image": "/assets/images/rentmate.png",
+      "link": "",
+      "featured": false
+    }
+  ],
+  "experience": [
+    {
+      "id": "barqata",
+      "role": "Co-founder & Software Engineer",
+      "company": "Barqata Enterprise",
+      "period": "Sep 2025 - Present",
+      "location": "Kenya",
+      "description": "Co-founded a technology venture serving smallholder farmers in Kenya's ASAL regions. Designed and developed a digital system connecting clean energy, IoT irrigation, cold storage, processing, and market access workflows for centralized monitoring and data-informed decisions."
+    },
+    {
+      "id": "airtel",
+      "role": "IT Engineering Attachment",
+      "company": "Airtel Kenya",
+      "period": "Jan 2026 - Mar 2026",
+      "location": "Kenya",
+      "description": "Supported enterprise IT operations, troubleshooting, and end-user support. Built Python automation and a desktop ETL tool to process Excel ticket data, classify issues, and report MTTR, SLA, ticket volumes, and fault-rate metrics."
+    },
+    {
+      "id": "strathmore-labs",
+      "role": "Laboratory Technician Intern",
+      "company": "Strathmore University",
+      "period": "Nov 2025 - Present",
+      "location": "Nairobi, Kenya",
+      "description": "Maintain day-to-day operations across university computing labs. Diagnose hardware, software, and operating-system issues, provide first-line support, assist with lab setup and equipment workflows, and help keep facilities ready for teaching."
+    },
+    {
+      "id": "future-interns",
+      "role": "Data Science & Analytics Intern",
+      "company": "Future Interns",
+      "period": "Apr 2026 - May 2026",
+      "location": "Remote",
+      "description": "Cleaned, transformed, and analysed sales, customer-churn, and bank-marketing datasets using Python, SQL, Excel, and Power BI. Built analytical outputs and dashboards to communicate patterns and data-informed recommendations."
+    },
+    {
+      "id": "strathmore-business-club",
+      "role": "Partnerships & Sponsorships Director",
+      "company": "Strathmore Business Club",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported partner acquisition, stakeholder engagement, negotiations, and event organization. Helped secure KES 120,000+ in event support and 5+ partners, including ONAMA Foundations, ICEA, TSAVO Real Estate, and Utafiti SACCO."
+    },
+    {
+      "id": "strathmore-computer-engineering",
+      "role": "Finance Executive Member",
+      "company": "Strathmore Computer Engineering Association",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported budgeting, financial planning, reporting, and event organization; assisted with securing and managing KES 100,000+ for events."
+    }
+  ],
+  "posts": [
+    {
+      "id": "automation-is-a-good-first-tool",
+      "title": "Automation is a good first tool",
+      "date": "2026-03-01",
+      "category": "BUILD NOTES",
+      "excerpt": "A small Python script can turn repetitive reporting into a much more interesting engineering problem.",
+      "body": "During my IT Engineering attachment, I worked on automating Excel reporting and ticket analysis. The useful part was not making a script impressive; it was making repetitive work easier to inspect, repeat, and improve.\n\nThat is a lesson I keep carrying into new projects: start with the tedious step, understand why it exists, then automate carefully.",
+      "published": true
+    },
+    {
+      "id": "reputation-without-a-referee",
+      "title": "Reputation without a referee",
+      "date": "2026-05-01",
+      "category": "PROJECT JOURNAL",
+      "excerpt": "Notes from exploring portable reputation for Bitcoin peer-to-peer agents with P2Pesa.",
+      "body": "P2Pesa started from a practical question: how can people build trust when a central platform is not the referee?\n\nOur hackathon work explored signed, portable events with Nostr and Lightning-backed reviews. The hard part is not just adding cryptography; it is making verification understandable and useful to the people who need it.",
+      "published": true
+    }
+  ]
+}
