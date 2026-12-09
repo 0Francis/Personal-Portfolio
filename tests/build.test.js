@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildContent, fill, renderMarkdown } from '../scripts/build-content.js';
+import { ContentError, ROOT, loadContent } from '../scripts/lib/content.js';
+
+/** Copy the real content to a temp folder, let the test change it, and clean up afterwards. */
+function fixture(t, { site, config, posts = {} } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'portfolio-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const contentDir = join(dir, 'content');
+  mkdirSync(join(contentDir, 'posts'), { recursive: true });
+  for (const [file, change] of [['site.json', site], ['config.json', config]]) {
+    const data = JSON.parse(readFileSync(join(ROOT, 'content', file), 'utf8'));
+    change?.(data);
+    writeFileSync(join(contentDir, file), JSON.stringify(data));
+  }
+  for (const [name, source] of Object.entries(posts)) writeFileSync(join(contentDir, 'posts', name), source);
+  const outDir = join(dir, 'out');
+  return { contentDir, outDir, read: file => readFileSync(join(outDir, file), 'utf8') };
+}
+
+const post = (overrides = {}, body = 'Hello **world**.') => {
+  const data = { title: 'First post', slug: 'first-post', date: '2026-03-01', category: 'NOTES', excerpt: 'An excerpt.', published: true, ...overrides };
+  return `---\n${Object.entries(data).map(([key, value]) => `${key}: ${key === 'date' ? value : JSON.stringify(value)}`).join('\n')}\n---\n${body}\n`;
+};
+
+const problemsIn = contentDir => {
+  try { loadContent({ contentDir }); } catch (error) {
+    assert.ok(error instanceof ContentError, error.stack);
+    return error.problems.join('\n');
+  }
+  return '';
+};
+
+test('the committed content is valid', () => {
+  assert.ok(loadContent().projects.length > 0);
+});
+
+const invalidSites = {
+  'duplicate ids': [data => { data.projects[1].id = data.projects[0].id; }, /duplicate id/],
+  'ids with unsafe characters': [data => { data.projects[0].id = '../Oops'; }, /hyphens/],
+  'http links': [data => { data.projects[0].links.repo = 'http://example.com'; }, /links\.repo must be an https/],
+  'javascript links': [data => { data.profile.socials.github = 'javascript:alert(1)'; }, /socials\.github/],
+  'images on unknown hosts': [data => { data.projects[0].image = 'https://evil.example/a.webp'; }, /imageHosts/],
+  'missing local images': [data => { data.projects[0].image = '/assets/images/nope.webp'; }, /does not exist/],
+  'unknown fields': [data => { data.projects[0].titel = 'typo'; }, /titel/],
+  'empty titles': [data => { data.projects[0].title = ' '; }, /title is required/]
+};
+for (const [name, [site, expected]] of Object.entries(invalidSites)) {
+  test(`validation rejects ${name}`, t => assert.match(problemsIn(fixture(t, { site }).contentDir), expected));
+}
+
+test('images on an allowlisted host are accepted', t => {
+  const { contentDir } = fixture(t, {
+    config: data => { data.imageHosts = ['img.example.com']; },
+    site: data => { data.projects[0].image = 'https://img.example.com/portfolio/a.webp'; }
+  });
+  assert.equal(problemsIn(contentDir), '');
+});
+
+const invalidPosts = {
+  'impossible dates': [{ 'first-post.md': post({ date: '2026-02-31' }) }, /date/],
+  'a file name that differs from the slug': [{ 'other.md': post() }, /file name must match/],
+  'published posts without a body': [{ 'first-post.md': post({}, '') }, /body is required/],
+  'executable frontmatter': [{ 'first-post.md': '---js\n{ title: process.exit(1) }\n---\nHi' }, /frontmatter/]
+};
+for (const [name, [posts, expected]] of Object.entries(invalidPosts)) {
+  test(`validation rejects ${name}`, t => assert.match(problemsIn(fixture(t, { posts }).contentDir), expected));
+}
+
+test('pages are rendered from content, and only featured projects are shown', t => {
+  const { contentDir, outDir, read } = fixture(t);
+  buildContent({ contentDir, outDir });
+  const home = read('index.html');
+  const { projects, experience } = loadContent({ contentDir });
+  for (const project of projects) assert.equal(home.includes(`<h3>${project.title}</h3>`), project.featured, project.title);
+  assert.equal(home.match(/class="experience-row"/g).length, experience.length);
+  assert.match(home, /<link rel="canonical" href="https:/);
+  assert.match(home, /property="og:image" content="https:/);
+  assert.doesNotMatch(home, /\{\{/);
+});
+
+test('with no published posts the Notes link is hidden and drafts are not rendered', t => {
+  const { contentDir, outDir, read } = fixture(t, { posts: { 'first-post.md': post({ published: false }) } });
+  buildContent({ contentDir, outDir });
+  assert.doesNotMatch(read('index.html'), /Notes<\/a>/);
+  assert.match(read('blog.html'), /No published notes yet/);
+  assert.equal(existsSync(join(outDir, 'blog')), false);
+  for (const file of ['public/sitemap.xml', 'public/rss.xml']) assert.doesNotMatch(read(file), /first-post/);
+});
+
+test('published posts get their own page, listing, sitemap and RSS entry', t => {
+  const { contentDir, outDir, read } = fixture(t, {
+    posts: { 'first-post.md': post(), 'newer.md': post({ slug: 'newer', title: 'Newer <b>post</b>', date: '2026-04-01' }) }
+  });
+  buildContent({ contentDir, outDir });
+  const page = read('blog/first-post/index.html');
+  assert.match(page, /<title>First post \| /);
+  assert.match(page, /og:type" content="article"/);
+  assert.match(page, /<strong>world<\/strong>/);
+  const index = read('blog.html');
+  assert.ok(index.indexOf('/blog/newer/') < index.indexOf('/blog/first-post/'), 'newest first');
+  assert.match(index, /Newer &lt;b&gt;post/);
+  assert.match(read('index.html'), /Notes<\/a>/);
+  for (const file of ['public/sitemap.xml', 'public/rss.xml']) assert.match(read(file), /\/blog\/first-post\//);
+});
+
+test('content is escaped and post HTML is sanitized', t => {
+  const { contentDir, outDir, read } = fixture(t, { site: data => { data.projects[0].title = '<script>alert(1)</script> {{email}} $&'; } });
+  buildContent({ contentDir, outDir });
+  assert.match(read('index.html'), /&lt;script&gt;alert\(1\)&lt;\/script&gt; \{\{email\}\} \$&amp;/);
+  const html = renderMarkdown('<script>x</script><img src="https://a.example/i.png" onerror="x">\n\n[bad](javascript:alert(1)) [ok](https://example.com)');
+  assert.doesNotMatch(html, /script|onerror/);
+  assert.match(html, /href="https:\/\/example\.com"/);
+});
+
+test('templates fail loudly on unknown values', () => {
+  assert.throws(() => fill('{{missing}}', {}), /missing/);
+});
+
+test('an invalid edit leaves the previous output alone', t => {
+  const { contentDir, outDir, read } = fixture(t);
+  buildContent({ contentDir, outDir });
+  const before = read('index.html');
+  writeFileSync(join(contentDir, 'site.json'), '{ nope');
+  assert.throws(() => buildContent({ contentDir, outDir }), ContentError);
+  assert.equal(read('index.html'), before);
+});
+
+test('the production build contains no admin, API or Identity code', () => {
+  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'pipe' });
+  const files = readdirSync(join(ROOT, 'dist'), { recursive: true });
+  assert.ok(files.includes('index.html') && files.includes('sitemap.xml'));
+  assert.deepEqual(files.filter(file => /admin|netlify/i.test(file)), []);
+  for (const file of files.filter(name => /\.(html|js)$/.test(name))) {
+    assert.doesNotMatch(readFileSync(join(ROOT, 'dist', file), 'utf8'), /\/api\/|admin\.html|netlifyIdentity|\.netlify\/functions/, file);
+  }
+});
