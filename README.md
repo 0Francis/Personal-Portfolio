@@ -29,8 +29,5 @@ Netlify Blobs persistence requires a deployed Netlify context or correctly linke
 - `assets/js/content.js` — initial content and local fallback
 - `netlify/functions/content.js` — content read/write API
 - `netlify/functions/traffic.js` — anonymous event ingestion and admin analytics
-- `docs/ARCHITECTURE.md` — current architecture and file inventory
-- `docs/IMPROVEMENTS.md` — rebuild choices, production checklist, and follow-up work
-- `docs/Francis-Kamau-CV.md` — Markdown transcription of the supplied CV
 
 The old email handler is archived at `legacy/send-email.js`, outside the deployable functions directory. Review its rate limiting and spam controls before restoring it.
