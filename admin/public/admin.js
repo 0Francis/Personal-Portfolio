@@ -41,6 +41,11 @@ function h(tag, attrs = {}, ...children) {
   return node;
 }
 
+/** replaceChildren, skipping null/false slots (the DOM would print them as text). */
+function show(node, ...children) {
+  node.replaceChildren(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
+}
+
 function toast(message, type = '') {
   const node = h('div', { class: type }, message);
   document.getElementById('toast').append(node);
@@ -50,13 +55,17 @@ function toast(message, type = '') {
 /** A notice box for an API error, listing validation problems when there are any. */
 function errorBox(error) {
   const problems = error.data?.problems ?? [];
-  return h('div', { class: 'notice error' }, error.message, problems.length ? h('ul', {}, problems.map(problem => h('li', {}, problem))) : null);
+  const box = h('div', { class: 'notice error', role: 'alert' }, error.message, problems.length ? h('ul', {}, problems.map(problem => h('li', {}, problem))) : null);
+  // Save buttons sit at the bottom of long forms; bring the reason into view once it is on the page.
+  requestAnimationFrame(() => box.isConnected && box.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  return box;
 }
 
 const formatBytes = bytes => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 const formatDate = value => new Date(value).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
 const slugify = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const today = () => new Date().toISOString().slice(0, 10);
+// en-CA formats as YYYY-MM-DD in the local time zone (toISOString would give the UTC date).
+const today = () => new Date().toLocaleDateString('en-CA');
 
 const getPath = (object, path) => path.split('.').reduce((value, key) => value?.[key], object);
 function setPath(object, path, value, optional) {
@@ -109,7 +118,7 @@ function field(item, spec, onChange) {
 function imageField(spec, value, update) {
   const thumb = h('div', { class: 'thumb' });
   const input = h('input', { value: value ?? '', placeholder: 'https://… or /assets/images/…' });
-  const showThumb = url => thumb.replaceChildren(url ? h('img', { src: url, alt: '' }) : 'no image');
+  const showThumb = url => show(thumb, url ? h('img', { src: url, alt: '' }) : 'no image');
   const set = url => {
     input.value = url;
     showThumb(url);
@@ -130,7 +139,7 @@ function imageField(spec, value, update) {
     h('span', {}, spec.label),
     h('div', { class: 'image-field' }, thumb, h('div', {},
       input,
-      h('div', { class: 'row', style: 'margin-top:8px' },
+      h('div', { class: 'row mt-sm' },
         h('button', { type: 'button', class: 'button button-outline button-small', onclick: () => file.click() }, 'Upload…'),
         h('button', { type: 'button', class: 'button button-outline button-small', onclick: async () => { const url = await pickImage(); if (url) set(url); } }, 'Choose from R2'),
         h('button', { type: 'button', class: 'button button-outline button-small', onclick: () => set('') }, 'Clear'),
@@ -164,15 +173,15 @@ function pickImage() {
   const dialog = document.getElementById('gallery');
   return new Promise(resolve => {
     const close = url => { dialog.close(); resolve(url); };
-    dialog.replaceChildren(h('h2', { class: 'sub', style: 'margin-top:0' }, 'Choose an image'), h('p', { class: 'muted' }, 'Loading…'));
+    show(dialog, h('h2', { class: 'sub mt-0' }, 'Choose an image'), h('p', { class: 'muted' }, 'Loading…'));
     dialog.onclose = () => resolve(null);
     dialog.showModal();
     api('/images').then(images => {
-      dialog.replaceChildren(
-        h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', { class: 'sub', style: 'margin-top:0' }, 'Choose an image'), h('button', { class: 'button button-outline button-small', onclick: () => close(null) }, 'Cancel')),
+      show(dialog, 
+        h('div', { class: 'row spread' }, h('h2', { class: 'sub mt-0' }, 'Choose an image'), h('button', { class: 'button button-outline button-small', onclick: () => close(null) }, 'Cancel')),
         images.length ? h('div', { class: 'cards' }, images.map(image => h('div', { class: 'card', onclick: () => close(image.url) }, h('img', { src: image.url, alt: '', loading: 'lazy' }), h('div', {}, h('code', {}, image.key))))) : h('p', { class: 'muted' }, 'No images uploaded yet.')
       );
-    }).catch(error => dialog.replaceChildren(errorBox(error), h('button', { class: 'button button-outline', onclick: () => close(null) }, 'Close')));
+    }).catch(error => show(dialog, errorBox(error), h('button', { class: 'button button-outline', onclick: () => close(null) }, 'Close')));
   });
 }
 
@@ -223,7 +232,7 @@ function listEditor(options, { items, selectIndex = 0, startDirty = false } = {}
     const form = item ? h('div', { class: 'panel' },
       h('div', { class: 'form' }, options.fields.map(spec => field(item, spec, () => { setDirty(options.title); refreshList(); }))),
       options.extra?.(item),
-      h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' },
+      h('div', { class: 'row spread mt-sm' },
         h('button', { class: 'button button-danger', onclick: () => {
           if (!confirm(`Delete "${options.label(item) || 'this entry'}"? It is removed when you save.`)) return;
           list.splice(selected, 1);
@@ -233,7 +242,7 @@ function listEditor(options, { items, selectIndex = 0, startDirty = false } = {}
         h('button', { class: 'button button-dark', onclick: save }, `Save ${options.title.toLowerCase()}`))
     ) : h('p', { class: 'muted' }, 'Nothing here yet.');
 
-    view.replaceChildren(
+    show(view, 
       h('h1', {}, options.title),
       h('p', { class: 'lead' }, options.lead),
       state.dirty ? h('div', { class: 'notice warn' }, 'Unsaved changes. Save to write them to content/.') : null,
@@ -310,7 +319,7 @@ const views = {
     const { projects, experience } = state.site;
     const posts = await api('/posts');
     const { r2 } = state.info;
-    view.replaceChildren(
+    show(view, 
       h('h1', {}, 'Dashboard'),
       h('p', { class: 'lead' }, 'Edit content here, check it in the preview, then publish. Publishing commits content/ and pushes; Netlify deploys the push.'),
       h('div', { class: 'stats' },
@@ -348,7 +357,7 @@ const views = {
       { key: 'socials.github', label: 'GitHub URL', type: 'url' },
       { key: 'socials.linkedin', label: 'LinkedIn URL', type: 'url' }
     ];
-    const render = () => view.replaceChildren(
+    const render = () => show(view, 
       h('h1', {}, 'Profile'),
       h('p', { class: 'lead' }, 'Name, intro and contact details for the home page, footer and link previews.'),
       error ? errorBox(error) : null,
@@ -368,7 +377,7 @@ const views = {
   },
 
   async github() {
-    view.replaceChildren(h('h1', {}, 'Import from GitHub'), h('p', { class: 'muted' }, 'Loading repositories…'));
+    show(view, h('h1', {}, 'Import from GitHub'), h('p', { class: 'muted' }, 'Loading repositories…'));
     let repos;
     try {
       repos = await api('/github/repos');
@@ -392,7 +401,7 @@ const views = {
     };
     const render = () => {
       const shown = repos.filter(repo => showForks || !repo.fork);
-      view.replaceChildren(
+      show(view, 
         h('h1', {}, 'Import from GitHub'),
         h('p', { class: 'lead' }, `Public repositories, most recently pushed first.${state.info.github ? '' : ' Without GITHUB_TOKEN the API allows 60 requests an hour.'} Importing prefills a project draft; nothing is saved until you save it.`),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: showForks, onchange: event => { showForks = event.target.checked; render(); } }), 'Show forks'),
@@ -413,10 +422,10 @@ const views = {
 
   async posts() {
     const posts = await api('/posts');
-    view.replaceChildren(
+    show(view, 
       h('h1', {}, 'Posts'),
       h('p', { class: 'lead' }, 'Drafts are never built, but once published to GitHub every file in content/ is public in the repo.'),
-      h('div', { class: 'row', style: 'margin-bottom:16px' }, h('button', { class: 'button button-dark', onclick: () => postEditor(null) }, '+ New post')),
+      h('div', { class: 'row mb' }, h('button', { class: 'button button-dark', onclick: () => postEditor(null) }, '+ New post')),
       posts.length ? h('table', {},
         h('thead', {}, h('tr', {}, ['Title', 'Date', 'Status'].map(label => h('th', {}, label)))),
         h('tbody', {}, posts.map(post => h('tr', {},
@@ -430,14 +439,14 @@ const views = {
   async images() {
     const { r2 } = state.info;
     if (!r2.configured) {
-      view.replaceChildren(
+      show(view, 
         h('h1', {}, 'Images'),
         h('div', { class: 'notice warn' }, 'Image uploads are off. Fix these in .env, then restart the admin:', h('ul', {}, r2.missing.map(name => h('li', {}, h('code', {}, name))))),
         h('p', { class: 'muted' }, 'Until then, images can still point at files in src/public/assets/images/.')
       );
       return;
     }
-    view.replaceChildren(h('h1', {}, 'Images'), h('p', { class: 'muted' }, 'Loading…'));
+    show(view, h('h1', {}, 'Images'), h('p', { class: 'muted' }, 'Loading…'));
     let images;
     try {
       images = await api('/images');
@@ -445,7 +454,7 @@ const views = {
       view.append(errorBox(error));
       return;
     }
-    const name = h('input', { class: 'inline-input', placeholder: 'Name (optional), e.g. barqata dashboard', style: 'max-width:320px' });
+    const name = h('input', { class: 'inline-input w-sm', placeholder: 'Name (optional), e.g. barqata dashboard' });
     const file = h('input', { type: 'file', accept: 'image/*' });
     const remove = async image => {
       if (!confirm(`Delete ${image.key} from R2?`)) return;
@@ -459,10 +468,10 @@ const views = {
       toast('Deleted');
       views.images();
     };
-    view.replaceChildren(
+    show(view, 
       h('h1', {}, 'Images'),
       h('p', { class: 'lead' }, `Uploads are resized to fit 1600px, converted to WebP and stripped of metadata, then stored on R2 (${r2.host}).`),
-      h('div', { class: 'panel row', style: 'margin-bottom:24px' }, file, name, h('button', { class: 'button button-dark', onclick: async () => {
+      h('div', { class: 'panel row mb-lg' }, file, name, h('button', { class: 'button button-dark', onclick: async () => {
         if (!file.files[0]) return toast('Choose a file first', 'error');
         if (await uploadImage(file.files[0], name.value.trim())) views.images();
       } }, 'Upload')),
@@ -481,17 +490,17 @@ const views = {
 
   async publish() {
     const status = await api('/publish/status');
-    const message = h('input', { class: 'inline-input', placeholder: 'What changed? e.g. add BARQATA project', style: 'max-width:460px' });
+    const message = h('input', { class: 'inline-input w-md', placeholder: 'What changed? e.g. add BARQATA project' });
     const results = h('div', {});
     const publishButton = h('button', { class: 'button button-dark', disabled: !status.contentChanges.length && !status.ahead, onclick: async () => {
       publishButton.disabled = true;
-      results.replaceChildren(h('p', { class: 'muted' }, 'Validating, building, committing and pushing…'));
+      show(results, h('p', { class: 'muted' }, 'Validating, building, committing and pushing…'));
       try {
         const result = await api('/publish', { method: 'POST', body: { message: message.value } });
-        results.replaceChildren(h('div', { class: 'notice' }, `Pushed ${result.branch}. Netlify will deploy it in about a minute.`), steps(result.steps));
+        show(results, h('div', { class: 'notice' }, `Pushed ${result.branch}. Netlify will deploy it in about a minute.`), steps(result.steps));
         toast('Published');
       } catch (error) {
-        results.replaceChildren(errorBox(error), error.data?.steps ? steps(error.data.steps) : null);
+        show(results, errorBox(error), error.data?.steps ? steps(error.data.steps) : null);
       }
       publishButton.disabled = false;
     } }, status.contentChanges.length ? 'Commit & push' : 'Push');
@@ -501,23 +510,23 @@ const views = {
       step.hint ? h('div', { class: 'notice warn' }, step.hint) : null,
       step.output ? h('pre', { class: 'output' }, step.output) : null)));
 
-    view.replaceChildren(
+    show(view, 
       h('h1', {}, 'Publish'),
       h('p', { class: 'lead' }, 'Validate and build, review the diff, then commit content/ and push. Only files in content/ are ever committed from here.'),
       status.branch !== 'main' ? h('div', { class: 'notice warn' }, `Branch ${status.branch}: this will not reach the production site until it is merged into main.`) : null,
       h('h2', { class: 'sub' }, 'Changed content'),
       status.contentChanges.length ? h('pre', { class: 'output' }, status.contentChanges.join('\n')) : h('p', { class: 'muted' }, status.ahead ? `No new changes, but ${status.ahead} commit(s) are waiting to be pushed.` : 'Nothing to publish.'),
-      h('div', { class: 'row', style: 'margin:18px 0' },
+      h('div', { class: 'row my' },
         h('button', { class: 'button button-outline', onclick: async () => {
-          results.replaceChildren(h('p', { class: 'muted' }, 'Validating and building…'));
+          show(results, h('p', { class: 'muted' }, 'Validating and building…'));
           try {
             const check = await api('/publish/check', { method: 'POST', body: {} });
-            results.replaceChildren(steps(check.steps), check.diff ? h('div', {}, h('h2', { class: 'sub' }, 'Diff'), diffView(check.diff)) : null);
+            show(results, steps(check.steps), check.diff ? h('div', {}, h('h2', { class: 'sub' }, 'Diff'), diffView(check.diff)) : null);
           } catch (error) {
-            results.replaceChildren(errorBox(error));
+            show(results, errorBox(error));
           }
         } }, 'Check & show diff')),
-      status.contentChanges.length ? h('div', { class: 'row', style: 'margin-bottom:24px' }, h('span', { class: 'muted' }, 'content:'), message, publishButton) : status.ahead ? publishButton : null,
+      status.contentChanges.length ? h('div', { class: 'row mb-lg' }, h('span', { class: 'muted' }, 'content:'), message, publishButton) : status.ahead ? publishButton : null,
       results
     );
   }
@@ -565,13 +574,13 @@ async function postEditor(slug) {
       }
     })));
     const body = h('textarea', { value: post.body, oninput: event => { post.body = event.target.value; setDirty('Post'); refreshPreview(); } });
-    view.replaceChildren(
+    show(view, 
       h('p', {}, h('a', { href: '#posts' }, '← All posts')),
       h('h1', {}, slug ? 'Edit post' : 'New post'),
       error ? errorBox(error) : null,
       h('div', { class: 'panel' }, form,
         h('div', { class: 'field' }, h('span', {}, 'Body (Markdown) · Preview'), h('div', { class: 'editor' }, body, preview)),
-        h('div', { class: 'row', style: 'justify-content:space-between' },
+        h('div', { class: 'row spread' },
           slug ? h('button', { class: 'button button-danger', onclick: async () => {
             if (!confirm(`Delete "${post.title}"?`)) return;
             await api(`/posts/${slug}`, { method: 'DELETE' });
@@ -605,7 +614,7 @@ async function navigate(name, run = true) {
   try {
     await views[name]();
   } catch (error) {
-    view.replaceChildren(errorBox(error));
+    show(view, errorBox(error));
   }
 }
 
@@ -623,13 +632,13 @@ window.addEventListener('hashchange', () => {
 
 async function start() {
   if (!token) {
-    view.replaceChildren(h('h1', {}, 'Open the admin from the terminal'), h('p', { class: 'lead' }, 'For safety, the admin needs the one-time link that `npm run admin` prints (it ends in #token=…). Open that link in this browser tab.'));
+    show(view, h('h1', {}, 'Open the admin from the terminal'), h('p', { class: 'lead' }, 'For safety, the admin needs the one-time link that `npm run admin` prints (it ends in #token=…). Open that link in this browser tab.'));
     return;
   }
   try {
     [state.info, state.site] = await Promise.all([api('/info'), api('/site')]);
   } catch (error) {
-    view.replaceChildren(h('h1', {}, 'Cannot reach the admin API'), errorBox(error), h('p', { class: 'lead' }, 'If the admin restarted, it printed a new link: open that one.'));
+    show(view, h('h1', {}, 'Cannot reach the admin API'), errorBox(error), h('p', { class: 'lead' }, 'If the admin restarted, it printed a new link: open that one.'));
     return;
   }
   document.getElementById('preview-link').href = state.info.previewUrl;

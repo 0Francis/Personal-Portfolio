@@ -1,8 +1,8 @@
 /* Admin-only layout. Colours and fonts come from the public site's tokens in /site.css. */
 body{min-height:100vh}
-.admin-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:0 28px;height:64px;background:var(--paper);border-bottom:1px solid var(--line)}
+.admin-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 28px;padding:10px 28px;min-height:64px;background:var(--paper);border-bottom:1px solid var(--line)}
 .admin-header .wordmark small{font:500 11px var(--mono);color:var(--muted)}
-.admin-header nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+.admin-header nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
 .admin-header nav a{padding:8px 11px;border-radius:3px;font-size:14px;white-space:nowrap;color:#4e554c}
 .admin-header nav a:hover{color:var(--green)}
 .admin-header nav a[aria-current]{background:var(--green);color:#fff}
@@ -24,7 +24,7 @@ h2.sub{font:700 19px var(--display);margin:32px 0 12px}
 .panel{background:var(--white);border:1px solid var(--line);border-radius:3px;padding:24px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
 .form .wide{grid-column:1/-1}
-.field{display:grid;gap:6px;margin-bottom:14px}
+.field{display:grid;gap:6px;margin-bottom:14px;align-content:start}
 .field>span{font:11px var(--mono);color:#576554}
 .field small{color:var(--muted);font-size:12px}
 .field input:not([type=checkbox]),.field textarea,.field select,.inline-input{width:100%;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink);padding:9px 10px}
@@ -35,6 +35,8 @@ h2.sub{font:700 19px var(--display);margin:32px 0 12px}
 .image-field .thumb{width:120px;height:80px;background:#e5e8dd;display:grid;place-items:center;overflow:hidden;font:11px var(--mono);color:var(--muted)}
 .image-field .thumb img{width:100%;height:100%;object-fit:cover}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* Spacing helpers: the admin CSP blocks inline style attributes. */
+.spread{justify-content:space-between}.mt-0{margin-top:0}.mt-sm{margin-top:8px}.mb{margin-bottom:16px}.mb-lg{margin-bottom:24px}.my{margin:18px 0}.w-sm{max-width:320px}.w-md{max-width:460px}
 
 .button{min-height:38px;gap:8px;padding:0 14px}
 .button-small{min-height:28px;padding:0 9px;font-size:12px;font-weight:500}
@@ -82,4 +84,4 @@ dialog .card:hover{outline:2px solid var(--green)}
 #toast{position:fixed;bottom:22px;right:22px;display:grid;gap:8px;z-index:20}
 #toast div{background:var(--ink);color:#fff;padding:11px 16px;border-radius:3px;font-size:14px;max-width:380px;box-shadow:0 6px 20px #0003}
 #toast div.error{background:var(--red)}
-@media(max-width:900px){.split,.editor,.form{grid-template-columns:1fr}.admin-header{flex-wrap:wrap;height:auto;padding:12px 18px}.header-links{display:none}}
+@media(max-width:900px){.split,.editor,.form{grid-template-columns:1fr}.admin-header{flex-wrap:wrap;padding:12px 18px}.header-links{display:none}}
