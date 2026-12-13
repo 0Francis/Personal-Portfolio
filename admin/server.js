@@ -110,5 +110,7 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   const app = createApp({ port, token });
   serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, () => {
     console.log(`\nPortfolio admin (local only): http://127.0.0.1:${port}/#token=${token}\n`);
+    const r2 = createR2(process.env);
+    if (!r2.configured) console.warn(`Image uploads are off. Fix in .env, then restart:\n${r2.missing.map(problem => `  - ${problem}`).join('\n')}\n`);
   });
 }

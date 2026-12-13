@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { createApp } from '../admin/server.js';
 import { createGit } from '../admin/lib/exec.js';
+import { createR2 } from '../admin/lib/r2.js';
 import { ROOT } from '../scripts/lib/content.js';
 
 const PORT = 4399;
@@ -263,4 +264,16 @@ test('publish stops at the first failing step and commits nothing', async t => {
   const { steps } = await response.json();
   assert.deepEqual(steps.map(step => [step.name, step.ok]), [['validate', true], ['build', false]]);
   assert.equal(git('log', '-1', '--format=%s'), 'initial');
+});
+
+test('R2 settings with pasted-in-the-wrong-place keys are caught before any request', () => {
+  const good = { R2_ACCOUNT_ID: 'a'.repeat(32), R2_ACCESS_KEY_ID: 'b'.repeat(32), R2_SECRET_ACCESS_KEY: 'c'.repeat(64), R2_BUCKET: 'portfolio-media', R2_PUBLIC_URL: 'https://pub-x.r2.dev' };
+  assert.equal(createR2(good).configured, true);
+  const tokenValue = 'x'.repeat(51);
+  const same = createR2({ ...good, R2_ACCESS_KEY_ID: tokenValue, R2_SECRET_ACCESS_KEY: tokenValue });
+  assert.equal(same.configured, false);
+  assert.match(same.missing.join('\n'), /same value.*Token value/);
+  assert.match(createR2({ ...good, R2_SECRET_ACCESS_KEY: 'c'.repeat(40) }).missing.join('\n'), /SECRET_ACCESS_KEY \(should be 64 hex characters, got 40\)/);
+  assert.match(createR2({ ...good, R2_PUBLIC_URL: 'http://pub-x.r2.dev' }).missing.join('\n'), /R2_PUBLIC_URL/);
+  assert.deepEqual(createR2({ ...good, R2_BUCKET: '' }).missing, ['R2_BUCKET']);
 });

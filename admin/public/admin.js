@@ -432,7 +432,7 @@ const views = {
     if (!r2.configured) {
       view.replaceChildren(
         h('h1', {}, 'Images'),
-        h('div', { class: 'notice warn' }, 'Uploads need a Cloudflare R2 bucket. Add these to .env and restart the admin:', h('ul', {}, r2.missing.map(name => h('li', {}, h('code', {}, name))))),
+        h('div', { class: 'notice warn' }, 'Image uploads are off. Fix these in .env, then restart the admin:', h('ul', {}, r2.missing.map(name => h('li', {}, h('code', {}, name))))),
         h('p', { class: 'muted' }, 'Until then, images can still point at files in src/public/assets/images/.')
       );
       return;
