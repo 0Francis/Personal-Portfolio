@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "node scripts/validate-content.js && node scripts/build-content.js && vite build",
     "preview": "vite preview",
+    "admin": "concurrently -n admin,site -c green,blue \"node --watch-path=admin/server.js --watch-path=admin/lib --watch-path=admin/routes admin/server.js\" \"vite\"",
     "test": "node --test",
     "validate": "node scripts/validate-content.js"
   },
@@ -16,10 +17,15 @@
     "@netlify/identity": "^2.0.0"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@hono/node-server": "^2.1.11",
+    "concurrently": "^10.1.0",
     "gray-matter": "^4.0.3",
+    "hono": "^5.0.2",
     "marked": "^18.4.1",
     "netlify-cli": "^26.0.0",
     "sanitize-html": "^2.18.2",
+    "sharp": "^0.35.6",
     "vite": "^7.0.0",
     "zod": "^4.6.7"
   },
