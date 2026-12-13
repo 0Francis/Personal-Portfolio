@@ -27,3 +27,6 @@ npm-debug.log*
 # Local-only files
 docs/
 *:Zone.Identifier
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/
