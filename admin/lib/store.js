@@ -64,7 +64,7 @@ export function createStore({ contentDir, publicDir }) {
     writeSiteSection(section, value) {
       const site = { ...readJson(siteFile), [section]: value };
       const valid = parse(schemas().site, site);
-      const problems = missingImages(valid.projects.map(project => project.image));
+      const problems = missingImages([valid.profile.photo, ...valid.projects.map(project => project.image)]);
       if (problems.length) throw new ValidationError(problems);
       writeAtomic(siteFile, `${JSON.stringify(site, null, 2)}\n`);
       return site;
@@ -113,6 +113,7 @@ export function createStore({ contentDir, publicDir }) {
     referencesTo(url) {
       const site = readJson(siteFile);
       return [
+        ...(site.profile.photo === url ? ['profile photo'] : []),
         ...site.projects.filter(project => project.image === url).map(project => `project "${project.title}"`),
         ...this.listPosts().filter(post => post.coverImage === url || post.body?.includes(url)).map(post => `post "${post.title}"`),
         ...(readConfig().ogImage === url ? ['social preview image (config.json)'] : [])

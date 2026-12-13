@@ -147,6 +147,8 @@ export function buildContent({ outDir = BUILD_DIR, contentDir, srcDir = join(ROO
     footer,
     name: profile.name,
     email: profile.email,
+    photo: profile.photo,
+    photoAlt: profile.photoAlt || profile.name,
     intro: profile.intro,
     headline: renderHeadline(profile.headline),
     location: profile.location.toUpperCase(),

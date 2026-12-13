@@ -67,6 +67,8 @@ export function createSchemas({ imageHosts = [] } = {}) {
     intro: text,
     location: text,
     email: z.email(),
+    photo: image,
+    photoAlt: z.string(),
     availability: z.string(),
     socials: z.strictObject({ github: z.literal('').or(httpsUrl), linkedin: z.literal('').or(httpsUrl) })
   });

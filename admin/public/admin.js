@@ -343,6 +343,8 @@ const views = {
       { key: 'intro', label: 'Intro', type: 'textarea', wide: true },
       { key: 'email', label: 'Email', type: 'email' },
       { key: 'availability', label: 'Availability', hint: 'Leave empty to hide.' },
+      { key: 'photo', label: 'Profile photo', type: 'image', wide: true, hint: 'The hero image on the home page. Uploads are converted to WebP.' },
+      { key: 'photoAlt', label: 'Photo description (alt text)', wide: true, hint: 'Leave empty to use your name.' },
       { key: 'socials.github', label: 'GitHub URL', type: 'url' },
       { key: 'socials.linkedin', label: 'LinkedIn URL', type: 'url' }
     ];

@@ -7,14 +7,15 @@ import { join } from 'node:path';
 import { buildContent, fill, renderMarkdown } from '../scripts/build-content.js';
 import { ContentError, ROOT, loadContent } from '../scripts/lib/content.js';
 
-/** Copy the real content to a temp folder, let the test change it, and clean up afterwards. */
+/** Copy the content config and the sample site to a temp folder, let the test change it, and clean up afterwards. */
 function fixture(t, { site, config, posts = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'portfolio-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const contentDir = join(dir, 'content');
   mkdirSync(join(contentDir, 'posts'), { recursive: true });
-  for (const [file, change] of [['site.json', site], ['config.json', config]]) {
-    const data = JSON.parse(readFileSync(join(ROOT, 'content', file), 'utf8'));
+  // A fixed sample site, so the tests do not depend on whatever the real content is today.
+  for (const [file, change, source] of [['site.json', site, join(ROOT, 'tests/fixtures/site.json')], ['config.json', config, join(ROOT, 'content/config.json')]]) {
+    const data = JSON.parse(readFileSync(source, 'utf8'));
     change?.(data);
     writeFileSync(join(contentDir, file), JSON.stringify(data));
   }
@@ -37,7 +38,7 @@ const problemsIn = contentDir => {
 };
 
 test('the committed content is valid', () => {
-  assert.ok(loadContent().projects.length > 0);
+  assert.doesNotThrow(() => loadContent());
 });
 
 const invalidSites = {
@@ -47,6 +48,8 @@ const invalidSites = {
   'javascript links': [data => { data.profile.socials.github = 'javascript:alert(1)'; }, /socials\.github/],
   'images on unknown hosts': [data => { data.projects[0].image = 'https://evil.example/a.webp'; }, /imageHosts/],
   'missing local images': [data => { data.projects[0].image = '/assets/images/nope.webp'; }, /does not exist/],
+  'a missing profile photo': [data => { data.profile.photo = '/assets/images/nope.webp'; }, /nope\.webp does not exist/],
+  'a profile photo on an unknown host': [data => { data.profile.photo = 'https://evil.example/me.webp'; }, /profile\.photo/],
   'unknown fields': [data => { data.projects[0].titel = 'typo'; }, /titel/],
   'empty titles': [data => { data.projects[0].title = ' '; }, /title is required/]
 };
@@ -139,4 +142,13 @@ test('the production build contains no admin, API or Identity code', () => {
   for (const file of files.filter(name => /\.(html|js)$/.test(name))) {
     assert.doesNotMatch(readFileSync(join(ROOT, 'dist', file), 'utf8'), /\/api\/|admin\.html|netlifyIdentity|\.netlify\/functions/, file);
   }
+});
+
+test('the hero photo and its alt text come from the profile', t => {
+  const { contentDir, outDir, read } = fixture(t, {
+    config: data => { data.imageHosts = ['img.example.com']; },
+    site: data => { data.profile.photo = 'https://img.example.com/portfolio/2026/me.webp'; data.profile.photoAlt = 'Francis at a whiteboard'; }
+  });
+  buildContent({ outDir, contentDir });
+  assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard">/);
 });

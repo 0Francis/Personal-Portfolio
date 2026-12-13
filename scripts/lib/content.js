@@ -65,6 +65,7 @@ export function loadContent({ contentDir = join(ROOT, 'content'), publicDir = jo
   });
 
   checkImage('config.json', config?.ogImage);
+  checkImage('site.json', site?.profile.photo);
   site?.projects.forEach(project => checkImage('site.json', project.image));
   if (problems.length) throw new ContentError(problems);
 

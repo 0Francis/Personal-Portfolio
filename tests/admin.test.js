@@ -26,12 +26,13 @@ function fakeR2() {
   };
 }
 
-/** An admin over a temp copy of the real content. */
+/** An admin over a temp copy of the content folder, with the sample site from tests/fixtures. */
 function setup(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'admin-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   cpSync(join(ROOT, 'content'), join(dir, 'content'), { recursive: true });
   const contentDir = join(dir, 'content');
+  cpSync(join(ROOT, 'tests/fixtures/site.json'), join(contentDir, 'site.json'));
   const app = createApp({ port: PORT, token: TOKEN, root: dir, contentDir, publicDir: join(ROOT, 'src/public'), env: {}, r2: { configured: false, missing: ['R2_BUCKET'] }, build: async () => ({ ok: true, output: 'built' }), ...options });
   const request = (path, { method = 'GET', body, headers = {}, form } = {}) => app.request(path, {
     method,
@@ -172,6 +173,19 @@ test('deleting an image still in use needs confirmation', async t => {
   assert.ok(r2.objects.has(key));
   assert.equal((await request(`${path}&force=1`, { method: 'DELETE' })).status, 200);
   assert.ok(!r2.objects.has(key));
+});
+
+test('the profile photo counts as an image reference', async t => {
+  const r2 = fakeR2();
+  const { request, site, contentDir } = setup(t, { r2 });
+  const configFile = join(contentDir, 'config.json');
+  writeFileSync(configFile, JSON.stringify({ ...JSON.parse(readFileSync(configFile, 'utf8')), imageHosts: ['img.example.com'] }));
+  const key = 'portfolio/2026/me-0123456789.webp';
+  r2.objects.set(key, Buffer.from('x'));
+  assert.equal((await request('/api/site/profile', { method: 'PUT', body: { ...site().profile, photo: r2.urlFor(key) } })).status, 200);
+  const refused = await request(`/api/images?key=${encodeURIComponent(key)}`, { method: 'DELETE' });
+  assert.equal(refused.status, 409);
+  assert.deepEqual((await refused.json()).usedBy, ['profile photo']);
 });
 
 test('GitHub import prefills a draft without inventing a description', async t => {
