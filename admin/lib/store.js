@@ -22,9 +22,18 @@ function writeAtomic(file, text) {
   renameSync(`${file}.tmp`, file);
 }
 
+/** "projects.4.type" → "TenantManagementSystem: type", so problems point at the entry by name. */
+function describePath(path, value) {
+  const [section, index, ...rest] = path;
+  const entry = Number.isInteger(index) ? value?.[section]?.[index] : undefined;
+  if (!entry) return path.join('.') || '(root)';
+  const name = entry.title || entry.role || entry.id || `${section} #${index + 1}`;
+  return `${name}: ${rest.join('.') || 'entry'}`;
+}
+
 function parse(schema, value) {
   const result = schema.safeParse(value);
-  if (!result.success) throw new ValidationError(result.error.issues.map(issue => `${issue.path.join('.') || '(root)'} ${issue.message}`));
+  if (!result.success) throw new ValidationError(result.error.issues.map(issue => `${describePath(issue.path, value)} ${issue.message}`));
   return result.data;
 }
 

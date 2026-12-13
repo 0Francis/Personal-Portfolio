@@ -4,8 +4,10 @@ import { HTTPException } from 'hono/http-exception';
 const API = 'https://api.github.com';
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 
-const prettify = name => name.replace(/[-_]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase()).trim();
-const toId = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/** TenantManagementSystem, tenant_management-system → separate words. Only a first guess: drafts are edited before saving. */
+const words = name => name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').replace(/[-_.\s]+/g, ' ').trim();
+const prettify = name => words(name).replace(/\b[a-z]/g, char => char.toUpperCase());
+const toId = name => words(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const httpsOrUndefined = url => (url && url.startsWith('https://') ? url : undefined);
 
 /** Owner name from the profile's GitHub URL, e.g. https://github.com/0Francis → 0Francis. */

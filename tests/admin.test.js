@@ -82,7 +82,7 @@ test('invalid site edits are rejected and leave the file untouched', async t => 
   const response = await request('/api/site/projects', { method: 'PUT', body: projects });
   assert.equal(response.status, 400);
   const { problems } = await response.json();
-  assert.ok(problems.some(problem => /links\.repo/.test(problem)), problems.join('\n'));
+  assert.ok(problems.some(problem => problem === `${projects[0].title}: links.repo must be an https:// URL`), problems.join('\n'));
   assert.ok(problems.some(problem => /duplicate id/.test(problem)), problems.join('\n'));
   assert.deepEqual(site(), before);
 });
@@ -195,12 +195,16 @@ test('GitHub import prefills a draft without inventing a description', async t =
     calls.push(url);
     const body = url.endsWith('/languages')
       ? { Kotlin: 9000, Java: 100 }
+      : url.includes('TenantManagementSystem') ? { name: 'TenantManagementSystem', full_name: 'someone/TenantManagementSystem', html_url: 'https://github.com/someone/TenantManagementSystem', homepage: '', description: null, created_at: '2025-04-02T00:00:00Z' }
       : { name: 'Tenant_Management-System', full_name: 'someone/Tenant_Management-System', html_url: 'https://github.com/someone/Tenant_Management-System', homepage: 'http://insecure.example', description: null, created_at: '2025-04-02T00:00:00Z' };
     return new Response(JSON.stringify(body), { status: 200 });
   };
   const { request } = setup(t, { fetch });
   const draft = await (await request('/api/github/draft?repo=someone/Tenant_Management-System')).json();
   assert.equal(draft.id, 'tenant-management-system');
+  const camel = await (await request('/api/github/draft?repo=someone/TenantManagementSystem')).json();
+  assert.equal(camel.title, 'Tenant Management System');
+  assert.equal(camel.id, 'tenant-management-system');
   assert.equal(draft.title, 'Tenant Management System');
   assert.equal(draft.year, '2025');
   assert.equal(draft.description, '');
