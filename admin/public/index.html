@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Portfolio admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="wordmark" href="#dashboard">FK<span>.</span> <small>admin</small></a>
+    <nav id="nav">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#projects">Projects</a>
+      <a href="#github">GitHub import</a>
+      <a href="#experience">Experience</a>
+      <a href="#profile">Profile</a>
+      <a href="#posts">Posts</a>
+      <a href="#images">Images</a>
+      <a href="#publish">Publish</a>
+    </nav>
+    <div class="header-links">
+      <a id="preview-link" target="_blank" rel="noreferrer">Preview ↗</a>
+      <a id="live-link" target="_blank" rel="noreferrer">Live ↗</a>
+    </div>
+  </header>
+  <main id="view" class="admin-view"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="gallery"></dialog>
+</body>
+</html>
