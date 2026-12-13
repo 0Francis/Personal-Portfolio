@@ -16,7 +16,7 @@ export class ContentError extends Error {
 
 const byOrder = (a, b) => a.order - b.order;
 
-function parsePost(source) {
+export function parsePost(source) {
   // gray-matter can evaluate JavaScript frontmatter (`---js`), so only plain YAML is let through.
   if (!/^---\r?\n/.test(source)) throw new Error('must start with a --- frontmatter block');
   const { data, content, matter: frontmatter } = matter(source, {});
