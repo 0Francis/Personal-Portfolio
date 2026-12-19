@@ -19,7 +19,6 @@
     "gray-matter": "^4.0.3",
     "hono": "^5.0.2",
     "marked": "^18.4.1",
-    "netlify-cli": "^26.0.0",
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.6",
     "vite": "^7.0.0",
