@@ -1,0 +1,264 @@
+{
+  "profile": {
+    "name": "Francis Kamau",
+    "headline": "Software, minus the drama.",
+    "intro": "I'm Francis, a software developer in training who likes turning messy, real-world problems into useful tools. Currently studying BIT, building things, and asking computers nicely.",
+    "location": "Nairobi, KE",
+    "email": "francis.kamauw@outlook.com",
+    "photo": "/assets/images/francis-kamau.jpg",
+    "photoAlt": "",
+    "availability": "Available for good work",
+    "socials": {
+      "github": "https://github.com/0Francis",
+      "linkedin": ""
+    }
+  },
+  "projects": [
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 1,
+      "id": "barqata",
+      "title": "BARQATA",
+      "year": "2025",
+      "type": "AGRI-TECH MVP",
+      "summary": "Solar-powered smart farming platform for Kenyan farmers.",
+      "description": "Smallholder farmers lose produce because they cannot see field conditions in time or find cold storage after harvest. BARQATA is an MVP that shows IoT sensor readings (simulated for now) on a live dashboard, raises smart alerts, generates reports and lets farmers book cold storage.",
+      "tools": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Fastify",
+        "PostgreSQL",
+        "Prisma",
+        "Supabase"
+      ],
+      "links": {
+        "live": "https://barqata-mvp.vercel.app"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 2,
+      "id": "p2pesa",
+      "title": "P2Pesa",
+      "year": "2026",
+      "type": "BITCOIN · HACKATHON",
+      "summary": "Portable, cryptographic reputation for Bitcoin P2P agents in Kenya.",
+      "description": "Most Kenyans get into Bitcoin through P2P agents, but trust in those agents is informal and easy to fake. Built at the Bitcoin++ Open Source Edition Hackathon in Nairobi, P2Pesa gives agents a reputation that lives on Nostr, with reviews gated by Lightning zaps. I built the Bitcoin wallet verification: agents sign a challenge message, and their balance is checked through the Mempool.space API.",
+      "tools": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Nostr (NDK)",
+        "bitcoinjs-message",
+        "Mempool.space API",
+        "Lightning (NIP-57)"
+      ],
+      "team": [
+        "Nathan-44-rugo",
+        "Ricodonto",
+        "daisylomo"
+      ],
+      "links": {
+        "repo": "https://github.com/Nathan-44-rugo/P2Pesa",
+        "live": "https://p2-pesa.vercel.app"
+      },
+      "source": {
+        "github": "Nathan-44-rugo/P2Pesa"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 3,
+      "id": "tenant-management-system",
+      "title": "Tenant Management System",
+      "year": "2026",
+      "type": "ANDROID APP",
+      "summary": "Android app for landlords to track tenants and rent.",
+      "description": "Landlords who keep tenant records on paper struggle to see who is renting and what rent has come in. This Android app records tenants offline, shows live tenant counts and total rent on a dashboard, and calls a tenant in one tap. Built by a team of four for a mobile development class at Strathmore; I set up the project and navigation, then led diagnostics, optimisation and the Room database tests.",
+      "tools": [
+        "Kotlin",
+        "MVVM",
+        "Room",
+        "LiveData",
+        "Coroutines",
+        "Jetpack Navigation"
+      ],
+      "team": [
+        "ShanaGithu",
+        "Steve19Luyo",
+        "DWasike"
+      ],
+      "links": {
+        "repo": "https://github.com/0Francis/TenantManagementSystem"
+      },
+      "source": {
+        "github": "0Francis/TenantManagementSystem"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 4,
+      "id": "patient-management-system",
+      "title": "Patient Management System",
+      "year": "2026",
+      "type": "WEB APP",
+      "summary": "Django system that routes patient assessments by BMI.",
+      "description": "Clinics need patient intake that records vitals and asks the right follow-up questions. This Django system registers patients, records each visit's vitals with automatic BMI calculation, and routes the clinician to a general or an overweight assessment based on the result. It runs on server-rendered forms with no JavaScript, backed by PostgreSQL and a REST API.",
+      "tools": [
+        "Python",
+        "Django",
+        "Django REST Framework",
+        "PostgreSQL",
+        "HTML",
+        "CSS"
+      ],
+      "links": {
+        "repo": "https://github.com/0Francis/PatientManagementSystem"
+      },
+      "source": {
+        "github": "0Francis/PatientManagementSystem"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 5,
+      "id": "nyumbahub",
+      "title": "NyumbaHub",
+      "year": "2026",
+      "type": "BACKEND API",
+      "summary": "Rental and property management API for the Kenyan market.",
+      "description": "Landlords, agents and tenants in Kenya juggle leases, invoices, payments and repairs across separate channels. NyumbaHub is the backend API for one platform that handles all of them, rebuilt from a SQLite starter into a typed, validated service with Clerk authentication and a PostgreSQL database on Supabase.",
+      "tools": [
+        "TypeScript",
+        "Node.js",
+        "Express",
+        "Drizzle ORM",
+        "PostgreSQL",
+        "Supabase",
+        "Clerk",
+        "Zod"
+      ],
+      "links": {
+        "repo": "https://github.com/0Francis/NyumbaHubdemo"
+      },
+      "source": {
+        "github": "0Francis/NyumbaHubdemo"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 6,
+      "id": "mbagathi-study-centre",
+      "title": "Mbagathi Study Centre",
+      "year": "2025",
+      "type": "WEBSITE",
+      "summary": "Website for a student formation centre in Nairobi.",
+      "description": "Mbagathi Study Centre, a formation centre for university students and young professionals in Nairobi, needed a site that presents its programmes and community. I built and deployed a responsive website for the centre on Netlify.",
+      "tools": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Netlify"
+      ],
+      "links": {
+        "repo": "https://github.com/0Francis/Mbagathi-Study-Center",
+        "live": "https://mbagathistudycenter.netlify.app/home"
+      },
+      "source": {
+        "github": "0Francis/Mbagathi-Study-Center"
+      }
+    },
+    {
+      "image": "",
+      "imageAlt": "",
+      "featured": true,
+      "order": 7,
+      "id": "telco-churn-analysis",
+      "title": "Telco Customer Churn Analysis",
+      "year": "2026",
+      "type": "DATA ANALYSIS",
+      "summary": "Power BI dashboard on why telecom customers leave.",
+      "description": "A subscription telecom company was losing about one in four of its 7,043 customers. I cleaned the data in Excel and built a Power BI dashboard showing where churn concentrates: 43% on month-to-month contracts against 3% on two-year ones, and 47% in a customer's first year. From that I proposed retention actions such as contract incentives and early-life onboarding.",
+      "tools": [
+        "Power BI",
+        "Excel"
+      ],
+      "links": {
+        "repo": "https://github.com/0Francis/FUTURE_DS_02"
+      },
+      "source": {
+        "github": "0Francis/FUTURE_DS_02"
+      }
+    }
+  ],
+  "experience": [
+    {
+      "id": "barqata",
+      "role": "Co-founder & Software Engineer",
+      "company": "Barqata Enterprise",
+      "period": "Sep 2025 - Present",
+      "location": "Kenya",
+      "description": "Co-founded a technology venture serving smallholder farmers in Kenya's ASAL regions. Designed and developed a digital system connecting clean energy, IoT irrigation, cold storage, processing, and market access workflows for centralized monitoring and data-informed decisions.",
+      "order": 1
+    },
+    {
+      "id": "airtel",
+      "role": "IT Engineering Attachment",
+      "company": "Airtel Kenya",
+      "period": "Jan 2026 - Mar 2026",
+      "location": "Kenya",
+      "description": "Supported enterprise IT operations, troubleshooting, and end-user support. Built Python automation and a desktop ETL tool to process Excel ticket data, classify issues, and report MTTR, SLA, ticket volumes, and fault-rate metrics.",
+      "order": 2
+    },
+    {
+      "id": "strathmore-labs",
+      "role": "Laboratory Technician Intern",
+      "company": "Strathmore University",
+      "period": "Nov 2025 - Present",
+      "location": "Nairobi, Kenya",
+      "description": "Maintain day-to-day operations across university computing labs. Diagnose hardware, software, and operating-system issues, provide first-line support, assist with lab setup and equipment workflows, and help keep facilities ready for teaching.",
+      "order": 3
+    },
+    {
+      "id": "future-interns",
+      "role": "Data Science & Analytics Intern",
+      "company": "Future Interns",
+      "period": "Apr 2026 - May 2026",
+      "location": "Remote",
+      "description": "Cleaned, transformed, and analysed sales, customer-churn, and bank-marketing datasets using Python, SQL, Excel, and Power BI. Built analytical outputs and dashboards to communicate patterns and data-informed recommendations.",
+      "order": 4
+    },
+    {
+      "id": "strathmore-business-club",
+      "role": "Partnerships & Sponsorships Director",
+      "company": "Strathmore Business Club",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported partner acquisition, stakeholder engagement, negotiations, and event organization. Helped secure KES 120,000+ in event support and 5+ partners, including ONAMA Foundations, ICEA, TSAVO Real Estate, and Utafiti SACCO.",
+      "order": 5
+    },
+    {
+      "id": "strathmore-computer-engineering",
+      "role": "Finance Executive Member",
+      "company": "Strathmore Computer Engineering Association",
+      "period": "Student leadership",
+      "location": "Strathmore University",
+      "description": "Supported budgeting, financial planning, reporting, and event organization; assisted with securing and managing KES 100,000+ for events.",
+      "order": 6
+    }
+  ]
+}

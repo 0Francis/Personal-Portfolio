@@ -7,6 +7,7 @@
 node_modules/
 vendor/
 dist/
+.site/
 
 # IDE
 .vscode/
@@ -22,3 +23,10 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Local-only files
+docs/
+*:Zone.Identifier
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/
