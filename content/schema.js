@@ -49,6 +49,8 @@ export function createSchemas({ imageHosts = [] } = {}) {
     summary: z.string(),
     description: text,
     tools: z.array(text),
+    // Teammates' GitHub usernames, shown as profile links.
+    team: z.array(z.string().regex(/^[a-z\d](?:[a-z\d-]{0,38})$/i, 'must be a GitHub username without @')).optional(),
     image: optionalImage,
     imageAlt: z.string(),
     links: z.strictObject({ repo: httpsUrl.optional(), live: httpsUrl.optional(), caseStudy: httpsUrl.optional() }),

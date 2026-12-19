@@ -91,10 +91,13 @@ function renderProject(project, index) {
   const links = Object.entries(LINK_LABELS)
     .filter(([key]) => project.links[key])
     .map(([key, label]) => `<a class="text-link" href="${escapeHtml(project.links[key])}" target="_blank" rel="noreferrer">${label}</a>`).join('');
+  const team = project.team?.length
+    ? `<p class="project-team">Built with ${project.team.map(user => `<a href="https://github.com/${escapeHtml(user)}" target="_blank" rel="noreferrer">@${escapeHtml(user)}</a>`).join(', ')}</p>`
+    : '';
   const image = project.image
     ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy">`
     : `<span class="image-placeholder" aria-hidden="true">${escapeHtml(project.title.slice(0, 2).toUpperCase())}</span>`;
-  return `<article class="project-row"><div class="project-index">${String(index + 1).padStart(2, '0')}</div><div class="project-copy"><p class="eyebrow">${escapeHtml(project.type)} <span>·</span> ${escapeHtml(project.year)}</p><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p><div class="project-tools">${escapeHtml(project.tools.join(' · '))}</div>${links && `<div class="project-links">${links}</div>`}</div><div class="project-image">${image}</div></article>`;
+  return `<article class="project-row"><div class="project-index">${String(index + 1).padStart(2, '0')}</div><div class="project-copy"><p class="eyebrow">${escapeHtml(project.type)} <span>·</span> ${escapeHtml(project.year)}</p><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p><div class="project-tools">${escapeHtml(project.tools.join(' · '))}</div>${team}${links && `<div class="project-links">${links}</div>`}</div><div class="project-image">${image}</div></article>`;
 }
 
 const renderExperience = item => `<article class="experience-row"><div class="experience-date">${escapeHtml(item.period)}</div><div><h3>${escapeHtml(item.role)}</h3><p class="experience-company">${escapeHtml(item.company)} <span>· ${escapeHtml(item.location)}</span></p><p>${escapeHtml(item.description)}</p></div></article>`;

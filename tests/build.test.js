@@ -51,6 +51,7 @@ const invalidSites = {
   'a missing profile photo': [data => { data.profile.photo = '/assets/images/nope.webp'; }, /nope\.webp does not exist/],
   'a profile photo on an unknown host': [data => { data.profile.photo = 'https://evil.example/me.webp'; }, /profile\.photo/],
   'unknown fields': [data => { data.projects[0].titel = 'typo'; }, /titel/],
+  'teammates written with @ or a URL': [data => { data.projects[0].team = ['@someone']; }, /GitHub username/],
   'empty titles': [data => { data.projects[0].title = ' '; }, /title is required/]
 };
 for (const [name, [site, expected]] of Object.entries(invalidSites)) {
@@ -151,4 +152,12 @@ test('the hero photo and its alt text come from the profile', t => {
   });
   buildContent({ outDir, contentDir });
   assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard">/);
+});
+
+test('teammates render as links to their GitHub profiles', t => {
+  const { contentDir, outDir, read } = fixture(t, {
+    site: data => { data.projects[0].featured = true; data.projects[0].team = ['ShanaGithu', 'Steve19Luyo']; }
+  });
+  buildContent({ outDir, contentDir });
+  assert.match(read('index.html'), /Built with <a href="https:\/\/github\.com\/ShanaGithu"[^>]*>@ShanaGithu<\/a>, <a href="https:\/\/github\.com\/Steve19Luyo"[^>]*>@Steve19Luyo<\/a>/);
 });

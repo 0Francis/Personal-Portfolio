@@ -72,7 +72,7 @@ function setPath(object, path, value, optional) {
   const keys = path.split('.');
   const last = keys.pop();
   const parent = keys.reduce((value, key) => (value[key] ??= {}), object);
-  if (optional && (value === '' || value === undefined)) delete parent[last];
+  if (optional && (value === '' || value === undefined || (Array.isArray(value) && !value.length))) delete parent[last];
   else parent[last] = value;
 }
 
@@ -109,7 +109,7 @@ function field(item, spec, onChange) {
     return wrap(h('textarea', { value: value ?? '', rows: spec.rows ?? 4, oninput: event => update(event.target.value) }));
   }
   if (spec.type === 'list') {
-    return wrap(h('input', { value: (value ?? []).join(', '), oninput: event => update(event.target.value.split(',').map(part => part.trim()).filter(Boolean)) }));
+    return wrap(h('input', { value: (value ?? []).join(', '), oninput: event => update(event.target.value.split(',').map(part => part.trim().replace(/^@/, '')).filter(Boolean)) }));
   }
   if (spec.type === 'image') return imageField(spec, value, update);
   return wrap(h('input', { type: spec.type ?? 'text', value: value ?? '', placeholder: spec.placeholder, oninput: event => update(event.target.value.trim() === '' ? '' : event.target.value) }));
@@ -284,6 +284,7 @@ const projectEditor = {
     { key: 'summary', label: 'One-line summary', wide: true },
     { key: 'description', label: 'Description', type: 'textarea', wide: true, hint: 'Problem → what you built → result.' },
     { key: 'tools', label: 'Tools', type: 'list', wide: true, hint: 'Comma separated' },
+    { key: 'team', label: 'Teammates', type: 'list', wide: true, optional: true, hint: 'GitHub usernames, comma separated. Shown as "Built with @name" links.' },
     { key: 'image', label: 'Image', type: 'image', wide: true },
     { key: 'imageAlt', label: 'Image description (alt text)', wide: true },
     { key: 'links.repo', label: 'Repo link', type: 'url', optional: true },
