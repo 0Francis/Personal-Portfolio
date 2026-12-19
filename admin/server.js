@@ -16,6 +16,7 @@ import { imageRoutes } from './routes/images.js';
 import { postRoutes } from './routes/posts.js';
 import { publishRoutes } from './routes/publish.js';
 import { siteRoutes } from './routes/site.js';
+import { workRoutes } from './routes/work.js';
 
 const CSP = [
   "default-src 'self'",
@@ -83,6 +84,7 @@ export function createApp({
     })
     .route('/site', siteRoutes({ store }))
     .route('/posts', postRoutes({ store }))
+    .route('/work', workRoutes({ store }))
     .route('/images', imageRoutes({ store, r2 }))
     .route('/github', githubRoutes({ store, fetch, token: env.GITHUB_TOKEN }))
     .route('/publish', publishRoutes({ git, build, contentDir, publicDir }));

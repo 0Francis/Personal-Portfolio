@@ -281,3 +281,26 @@ test('R2 settings with pasted-in-the-wrong-place keys are caught before any requ
   assert.match(createR2({ ...good, R2_PUBLIC_URL: 'http://pub-x.r2.dev' }).missing.join('\n'), /R2_PUBLIC_URL/);
   assert.deepEqual(createR2({ ...good, R2_BUCKET: '' }).missing, ['R2_BUCKET']);
 });
+
+test('case studies are saved per project and protect their project id', async t => {
+  const { request, contentDir, site } = setup(t);
+  const [project] = site().projects;
+  assert.equal((await request(`/api/work/${project.id}`)).status, 404);
+  assert.equal((await request('/api/work/no-such-project', { method: 'PUT', body: { published: false, body: '' } })).status, 400);
+  assert.equal((await request('/api/work/..%2Fsite', { method: 'PUT', body: { published: false, body: '' } })).status, 400);
+  assert.equal((await request(`/api/work/${project.id}`, { method: 'PUT', body: { published: true, body: '' } })).status, 400, 'published needs a body');
+
+  const saved = await request(`/api/work/${project.id}`, { method: 'PUT', body: { published: true, body: '## Why\n\nBecause.' } });
+  assert.equal(saved.status, 200);
+  assert.equal(readFileSync(join(contentDir, `work/${project.id}.md`), 'utf8'), '---\npublished: true\n---\n## Why\n\nBecause.\n');
+  assert.deepEqual(await (await request(`/api/work/${project.id}`)).json(), { published: true, project: project.id, body: '## Why\n\nBecause.' });
+  assert.equal((await (await request('/api/work')).json()).length, 1);
+
+  const renamed = site().projects.map((entry, index) => index === 0 ? { ...entry, id: 'renamed' } : entry);
+  const refused = await request('/api/site/projects', { method: 'PUT', body: renamed });
+  assert.equal(refused.status, 400);
+  assert.match(JSON.stringify(await refused.json()), /has a case study/);
+
+  assert.equal((await request(`/api/work/${project.id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await request('/api/site/projects', { method: 'PUT', body: renamed })).status, 200);
+});

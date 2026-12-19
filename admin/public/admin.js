@@ -292,7 +292,21 @@ const projectEditor = {
     { key: 'links.caseStudy', label: 'Case study link', type: 'url', optional: true },
     { key: 'source.github', label: 'GitHub source (owner/repo)', optional: true },
     { key: 'featured', label: 'Featured on the home page', type: 'checkbox', wide: true }
-  ]
+  ],
+  extra: project => {
+    const saved = state.site.projects.some(entry => entry.id === project.id);
+    const study = (state.caseStudies ?? []).find(entry => entry.project === project.id);
+    const note = !saved ? 'Save the project first.'
+      : study ? (study.published ? `Published at /work/${project.id}/` : 'Draft: not on the site yet.')
+      : `Optional long-form write-up, shown at /work/${project.id}/.`;
+    return h('div', { class: 'row mt-sm' },
+      h('button', { class: 'button button-outline', disabled: !saved, onclick: () => {
+        if (state.dirty && !confirm(`${state.dirty} has unsaved changes. Leave anyway?`)) return;
+        setDirty(null);
+        caseStudyEditor(project);
+      } }, study ? 'Edit case study' : 'Write a case study'),
+      h('small', { class: 'muted' }, note));
+  }
 };
 
 const experienceEditor = {
@@ -340,7 +354,10 @@ const views = {
     );
   },
 
-  projects: () => listEditor(projectEditor),
+  async projects() {
+    state.caseStudies = await api('/work');
+    listEditor(projectEditor);
+  },
   experience: () => listEditor(experienceEditor),
 
   profile() {
@@ -600,6 +617,58 @@ async function postEditor(slug) {
               render();
             }
           } }, 'Save post')))
+    );
+    refreshPreview();
+  };
+  render();
+}
+
+/** Case study editor: Markdown with the same live preview as posts, saved to content/work/<id>.md. */
+async function caseStudyEditor(project) {
+  const existing = (state.caseStudies ?? []).find(entry => entry.project === project.id);
+  const study = existing ? await api(`/work/${project.id}`) : { project: project.id, published: false, body: `## The problem\n\n## What I built\n\n## How it turned out\n` };
+  let error = null;
+  const preview = h('div', { class: 'preview post-body' });
+  let timer;
+  const refreshPreview = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const { html } = await api('/posts/preview', { method: 'POST', body: { body: study.body } });
+      preview.innerHTML = html; // sanitized on the server by the same rules as the build
+    }, 250);
+  };
+  const back = async () => { setDirty(null); await views.projects(); };
+
+  const render = () => {
+    const body = h('textarea', { value: study.body, oninput: event => { study.body = event.target.value; setDirty('Case study'); refreshPreview(); } });
+    show(view,
+      h('p', {}, h('a', { href: '#projects', onclick: event => { event.preventDefault(); if (!state.dirty || confirm('Case study has unsaved changes. Leave anyway?')) back(); } }, '← Projects')),
+      h('h1', {}, `Case study: ${project.title}`),
+      h('p', { class: 'lead' }, `Shown at /work/${project.id}/ with the project's type, tools, team and links above it. The project card links to it once it is published.`),
+      error ? errorBox(error) : null,
+      study.problems?.length ? errorBox({ message: study.problems.join('\n') }) : null,
+      h('div', { class: 'panel' },
+        h('div', { class: 'form' }, field(study, { key: 'published', label: 'Published', type: 'checkbox', wide: true }, () => setDirty('Case study'))),
+        h('div', { class: 'field' }, h('span', {}, 'Body (Markdown) · Preview'), h('div', { class: 'editor' }, body, preview)),
+        h('div', { class: 'row spread' },
+          existing ? h('button', { class: 'button button-danger', onclick: async () => {
+            if (!confirm(`Delete the case study for "${project.title}"?`)) return;
+            await api(`/work/${project.id}`, { method: 'DELETE' });
+            toast('Case study deleted');
+            back();
+          } }, 'Delete') : h('span'),
+          h('button', { class: 'button button-dark', onclick: async () => {
+            try {
+              await api(`/work/${project.id}`, { method: 'PUT', body: study });
+              setDirty(null);
+              toast('Case study saved');
+              state.caseStudies = await api('/work');
+              caseStudyEditor(project);
+            } catch (caught) {
+              error = caught;
+              render();
+            }
+          } }, 'Save case study')))
     );
     refreshPreview();
   };
