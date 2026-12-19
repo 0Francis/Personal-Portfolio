@@ -211,6 +211,12 @@ export function buildContent({ outDir = BUILD_DIR, contentDir, srcDir = join(ROO
     footer
   });
 
+  files['thanks.html'] = fill(template('thanks'), {
+    head: renderHead(site, { title: `Message sent | ${profile.name}`, description: 'Thanks for getting in touch.', path: '/thanks.html', noindex: true }),
+    header: renderHeader(site),
+    footer
+  });
+
   files['public/sitemap.xml'] = renderSitemap(site);
   files['public/_headers'] = renderHeaders(site);
   files['public/rss.xml'] = renderRss(site);

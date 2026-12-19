@@ -194,3 +194,14 @@ test('netlify.toml has no functions and hides /admin', () => {
   assert.doesNotMatch(toml, /functions|\/api\//);
   assert.match(toml, /from = "\/admin\*"[\s\S]*?status = 404/);
 });
+
+test('the contact form is a Netlify form with a honeypot and a noindex thank-you page', t => {
+  const { contentDir, outDir, read } = fixture(t, {});
+  buildContent({ outDir, contentDir });
+  const form = read('index.html').match(/<form class="contact-form"[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form, 'contact form rendered');
+  assert.match(form, /name="contact" method="POST" action="\/thanks\.html" data-netlify="true" netlify-honeypot="company"/);
+  assert.match(form, /<input type="hidden" name="form-name" value="contact">/);
+  for (const field of ['name', 'email', 'message']) assert.match(form, new RegExp(`name="${field}"[^>]*required`));
+  assert.match(read('thanks.html'), /<meta name="robots" content="noindex">/);
+});

@@ -15,7 +15,16 @@
     <section class="section wrap"><div class="section-head"><div><p class="eyebrow">03 / EXPERIENCE</p><h2>Learning by doing.</h2></div></div><div class="experience-list">
 {{{experience}}}
     </div></section>
-    <section class="contact-band"><div class="wrap contact-inner"><div><p class="eyebrow">HAVE A GOOD PROBLEM?</p><h2>Let's make it<br><em>less annoying.</em></h2></div><a class="button button-light" href="mailto:{{email}}">Email Francis <span>↗</span></a></div></section>
+    <section class="contact-band" id="contact"><div class="wrap contact-inner"><div><p class="eyebrow">HAVE A GOOD PROBLEM?</p><h2>Let's make it<br><em>less annoying.</em></h2><p class="contact-alt">Or email <a href="mailto:{{email}}">{{email}}</a></p></div>
+      <form class="contact-form" name="contact" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="contact">
+        <p class="contact-trap" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label class="wide">Message <textarea name="message" rows="4" required maxlength="5000"></textarea></label>
+        <button class="button button-light wide" type="submit">Send message <span>↗</span></button>
+      </form>
+    </div></section>
   </main>
   {{{footer}}}
 </body>
