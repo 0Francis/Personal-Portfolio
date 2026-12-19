@@ -163,7 +163,7 @@ test('teammates render as links to their GitHub profiles', t => {
 });
 
 test('the CSP allows only listed image hosts, and analytics only when a token is set', t => {
-  const plain = fixture(t, {});
+  const plain = fixture(t, { config: data => { delete data.analyticsToken; } });
   buildContent({ outDir: plain.outDir, contentDir: plain.contentDir });
   const headers = plain.read('public/_headers');
   assert.match(headers, /img-src 'self';/);

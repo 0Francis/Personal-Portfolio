@@ -1,5 +1,6 @@
 {
   "siteUrl": "https://franciskamauportfolio.netlify.app",
   "ogImage": "/assets/images/francis-kamau.jpg",
-  "imageHosts": []
+  "imageHosts": [],
+  "analyticsToken": "9b189436c7574a31ab401ffe22155ad8"
 }
