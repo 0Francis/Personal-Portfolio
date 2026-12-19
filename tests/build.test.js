@@ -8,7 +8,7 @@ import { buildContent, fill, renderMarkdown } from '../scripts/build-content.js'
 import { ContentError, ROOT, loadContent } from '../scripts/lib/content.js';
 
 /** Copy the content config and the sample site to a temp folder, let the test change it, and clean up afterwards. */
-function fixture(t, { site, config, posts = {} } = {}) {
+function fixture(t, { site, config, posts = {}, work = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'portfolio-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const contentDir = join(dir, 'content');
@@ -20,6 +20,8 @@ function fixture(t, { site, config, posts = {} } = {}) {
     writeFileSync(join(contentDir, file), JSON.stringify(data));
   }
   for (const [name, source] of Object.entries(posts)) writeFileSync(join(contentDir, 'posts', name), source);
+  if (Object.keys(work).length) mkdirSync(join(contentDir, 'work'));
+  for (const [name, source] of Object.entries(work)) writeFileSync(join(contentDir, 'work', name), source);
   const outDir = join(dir, 'out');
   return { contentDir, outDir, read: file => readFileSync(join(outDir, file), 'utf8') };
 }
@@ -151,7 +153,7 @@ test('the hero photo and its alt text come from the profile', t => {
     site: data => { data.profile.photo = 'https://img.example.com/portfolio/2026/me.webp'; data.profile.photoAlt = 'Francis at a whiteboard'; }
   });
   buildContent({ outDir, contentDir });
-  assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard">/);
+  assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard" fetchpriority="high"[^>]*>/);
 });
 
 test('teammates render as links to their GitHub profiles', t => {
@@ -193,4 +195,57 @@ test('netlify.toml has no functions and hides /admin', () => {
   const toml = readFileSync(join(ROOT, 'netlify.toml'), 'utf8');
   assert.doesNotMatch(toml, /functions|\/api\//);
   assert.match(toml, /from = "\/admin\*"[\s\S]*?status = 404/);
+});
+
+test('the contact form is a Netlify form with a honeypot and a noindex thank-you page', t => {
+  const { contentDir, outDir, read } = fixture(t, {});
+  buildContent({ outDir, contentDir });
+  const form = read('index.html').match(/<form class="contact-form"[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form, 'contact form rendered');
+  assert.match(form, /name="contact" method="POST" action="\/thanks\.html" data-netlify="true" netlify-honeypot="company"/);
+  assert.match(form, /<input type="hidden" name="form-name" value="contact">/);
+  for (const field of ['name', 'email', 'message']) assert.match(form, new RegExp(`name="${field}"[^>]*required`));
+  assert.match(read('thanks.html'), /<meta name="robots" content="noindex">/);
+});
+
+test('fonts are self-hosted and robots.txt points at the sitemap', t => {
+  const { contentDir, outDir, read } = fixture(t, {});
+  buildContent({ outDir, contentDir });
+  assert.doesNotMatch(read('index.html'), /fonts\.googleapis|fonts\.gstatic/);
+  assert.match(read('index.html'), /<link rel="preload" href="\/assets\/fonts\/manrope-v23\.woff2" as="font"/);
+  assert.match(read('public/_headers'), /font-src 'self';/);
+  assert.match(read('public/robots.txt'), /^Sitemap: https:\/\/[^\n]+\/sitemap\.xml$/m);
+  for (const font of ['manrope-v23', 'dm-sans-v17', 'dm-mono-400-v16', 'dm-mono-500-v16']) {
+    assert.ok(existsSync(join(ROOT, 'src/public/assets/fonts', `${font}.woff2`)), font);
+  }
+});
+
+const sampleProjects = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/site.json'), 'utf8')).projects;
+
+test('a published case study gets its own page, a card link and a sitemap entry', t => {
+  const [project] = sampleProjects;
+  const { contentDir, outDir, read } = fixture(t, {
+    site: data => { data.projects[0].featured = true; },
+    work: { [`${project.id}.md`]: '---\npublished: true\n---\n## The problem\n\nIt was <script>alert(1)</script> slow.\n' }
+  });
+  buildContent({ outDir, contentDir });
+  const page = read(`work/${project.id}/index.html`);
+  assert.match(page, /<h2>The problem<\/h2>/);
+  assert.doesNotMatch(page, /<script>alert/);
+  assert.match(page, new RegExp(`<link rel="canonical" href="[^"]+/work/${project.id}/">`));
+  assert.match(read('index.html'), new RegExp(`<a class="text-link" href="/work/${project.id}/">Read the case study →</a>`));
+  assert.match(read('public/sitemap.xml'), new RegExp(`/work/${project.id}/</loc>`));
+});
+
+test('draft case studies are not built', t => {
+  const [project] = sampleProjects;
+  const { contentDir, outDir, read } = fixture(t, { work: { [`${project.id}.md`]: '---\npublished: false\n---\nNot yet.\n' } });
+  buildContent({ outDir, contentDir });
+  assert.ok(!existsSync(join(outDir, 'work')));
+  assert.doesNotMatch(read('index.html'), /Read the case study/);
+});
+
+test('validation rejects case studies without a project, or published without a body', t => {
+  assert.match(problemsIn(fixture(t, { work: { 'no-such-project.md': '---\npublished: false\n---\n' } }).contentDir), /work\/no-such-project\.md: there is no project/);
+  assert.match(problemsIn(fixture(t, { work: { [`${sampleProjects[0].id}.md`]: '---\npublished: true\n---\n' } }).contentDir), /body is required to publish/);
 });

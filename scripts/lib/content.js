@@ -16,10 +16,20 @@ export class ContentError extends Error {
 
 const byOrder = (a, b) => a.order - b.order;
 
-export function parsePost(source) {
+function parseFrontmatter(source) {
   // gray-matter can evaluate JavaScript frontmatter (`---js`), so only plain YAML is let through.
   if (!/^---\r?\n/.test(source)) throw new Error('must start with a --- frontmatter block');
-  const { data, content, matter: frontmatter } = matter(source, {});
+  return matter(source, {});
+}
+
+/** A case study's project is its file name, so the frontmatter only says whether it is published. */
+export function parseCaseStudy(source, project) {
+  const { data, content } = parseFrontmatter(source);
+  return { ...data, project, body: content.trim() };
+}
+
+export function parsePost(source) {
+  const { data, content, matter: frontmatter } = parseFrontmatter(source);
   // YAML silently rolls impossible dates over (31 Feb → 3 Mar), so validate the date as it was typed.
   const date = frontmatter.match(/^date:\s*['"]?([^'"#\r\n]*)/m)?.[1].trim();
   return { ...data, date, body: content.trim() };
@@ -64,6 +74,17 @@ export function loadContent({ contentDir = join(ROOT, 'content'), publicDir = jo
     return [post];
   });
 
+  const workDir = join(contentDir, 'work');
+  const projectIds = new Set(site?.projects.map(project => project.id));
+  const caseStudies = (existsSync(workDir) ? readdirSync(workDir).filter(name => name.endsWith('.md')) : []).flatMap(name => {
+    const file = `work/${name}`;
+    const raw = attempt(file, () => parseCaseStudy(readFileSync(join(workDir, name), 'utf8'), name.slice(0, -3)));
+    const study = raw && check(file, schemas.caseStudy, raw);
+    if (!study) return [];
+    if (site && !projectIds.has(study.project)) problems.push(`${file}: there is no project with id "${study.project}" (the file name must be a project id)`);
+    return [study];
+  });
+
   checkImage('config.json', config?.ogImage);
   checkImage('site.json', site?.profile.photo);
   site?.projects.forEach(project => checkImage('site.json', project.image));
@@ -74,6 +95,7 @@ export function loadContent({ contentDir = join(ROOT, 'content'), publicDir = jo
     profile: site.profile,
     projects: site.projects.toSorted(byOrder),
     experience: site.experience.toSorted(byOrder),
-    posts: posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
+    posts: posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)),
+    caseStudies
   };
 }

@@ -92,6 +92,12 @@ export function createSchemas({ imageHosts = [] } = {}) {
       coverImage: optionalImage.optional(),
       published: z.boolean(),
       body: z.string()
-    }).refine(post => !post.published || post.body.trim(), { path: ['body'], message: 'is required to publish' })
+    }).refine(post => !post.published || post.body.trim(), { path: ['body'], message: 'is required to publish' }),
+    // content/work/<project id>.md: a long-form write-up shown at /work/<id>/.
+    caseStudy: z.strictObject({
+      project: id,
+      published: z.boolean(),
+      body: z.string()
+    }).refine(study => !study.published || study.body.trim(), { path: ['body'], message: 'is required to publish' })
   };
 }

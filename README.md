@@ -28,6 +28,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same validate, test and bui
 
 - `content/site.json`: profile, projects and experience
 - `content/posts/<slug>.md`: one Markdown file per post
+- `content/work/<project id>.md`: optional case study for a project, shown at `/work/<id>/` once `published: true` (edit it from Projects → Write a case study)
 - `content/config.json`: site URL, social preview image, allowed image hosts, and the optional Cloudflare Web Analytics token (`analyticsToken`; without it no analytics script loads)
 - `src/`: page templates, styles and images
 - `scripts/`: validation and rendering

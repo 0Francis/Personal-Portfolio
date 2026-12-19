@@ -1,8 +1,8 @@
 // Reads and writes content/. Every write is validated with the same schemas the build uses.
-import { existsSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { configSchema, createSchemas } from '../../content/schema.js';
-import { parsePost } from '../../scripts/lib/content.js';
+import { parseCaseStudy, parsePost } from '../../scripts/lib/content.js';
 
 export class ValidationError extends Error {
   /** @param {string[]} problems */
@@ -54,6 +54,13 @@ export function createStore({ contentDir, publicDir }) {
     return join(postsDir, `${slug}.md`);
   };
 
+  const workDir = join(contentDir, 'work');
+  const caseStudyFile = id => {
+    if (!SLUG.test(id)) throw new ValidationError([`project id may only use a-z, 0-9 and hyphens`]);
+    return join(workDir, `${id}.md`);
+  };
+  const caseStudyIds = () => existsSync(workDir) ? readdirSync(workDir).filter(name => name.endsWith('.md')).map(name => name.slice(0, -3)) : [];
+
   const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
   const readConfig = () => parse(configSchema, readJson(configFile));
   const schemas = () => createSchemas(readConfig());
@@ -74,6 +81,11 @@ export function createStore({ contentDir, publicDir }) {
       const site = { ...readJson(siteFile), [section]: value };
       const valid = parse(schemas().site, site);
       const problems = missingImages([valid.profile.photo, ...valid.projects.map(project => project.image)]);
+      // A case study is tied to its project's id, so that id cannot disappear from under it.
+      const ids = new Set(valid.projects.map(project => project.id));
+      for (const id of caseStudyIds().filter(id => !ids.has(id))) {
+        problems.push(`the project "${id}" has a case study: delete the case study first (Projects → Edit case study), or keep the id`);
+      }
       if (problems.length) throw new ValidationError(problems);
       writeAtomic(siteFile, `${JSON.stringify(site, null, 2)}\n`);
       return site;
@@ -118,6 +130,36 @@ export function createStore({ contentDir, publicDir }) {
       return true;
     },
 
+    listCaseStudies() {
+      return caseStudyIds().map(id => this.readCaseStudy(id));
+    },
+
+    readCaseStudy(id) {
+      const file = caseStudyFile(id);
+      if (!existsSync(file)) return null;
+      try {
+        return parseCaseStudy(readFileSync(file, 'utf8'), id);
+      } catch (error) {
+        return { project: id, published: false, body: '', problems: [error.message] };
+      }
+    },
+
+    saveCaseStudy(id, input) {
+      const file = caseStudyFile(id);
+      if (!readJson(siteFile).projects.some(project => project.id === id)) throw new ValidationError([`there is no saved project with id "${id}"`]);
+      const study = parse(schemas().caseStudy, { project: id, published: Boolean(input.published), body: String(input.body ?? '') });
+      mkdirSync(workDir, { recursive: true });
+      writeAtomic(file, `---\npublished: ${study.published}\n---\n${study.body.trim()}\n`);
+      return study;
+    },
+
+    deleteCaseStudy(id) {
+      const file = caseStudyFile(id);
+      if (!existsSync(file)) return false;
+      unlinkSync(file);
+      return true;
+    },
+
     /** Where an image URL is still used, as readable labels. */
     referencesTo(url) {
       const site = readJson(siteFile);
@@ -125,6 +167,7 @@ export function createStore({ contentDir, publicDir }) {
         ...(site.profile.photo === url ? ['profile photo'] : []),
         ...site.projects.filter(project => project.image === url).map(project => `project "${project.title}"`),
         ...this.listPosts().filter(post => post.coverImage === url || post.body?.includes(url)).map(post => `post "${post.title}"`),
+        ...this.listCaseStudies().filter(study => study.body.includes(url)).map(study => `case study "${study.project}"`),
         ...(readConfig().ogImage === url ? ['social preview image (config.json)'] : [])
       ];
     }
