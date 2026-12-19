@@ -16,6 +16,8 @@ npm run build      # validate content, render it, and bundle to dist/
 npm run preview    # serve dist/
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the same validate, test and build steps on Node 22 and 24 for every pull request and every push to `main`.
+
 ## How it works
 
 1. `content/` is the source of truth, checked against the schemas in `content/schema.js`. Invalid content fails the build.
