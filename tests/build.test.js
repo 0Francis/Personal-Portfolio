@@ -151,7 +151,7 @@ test('the hero photo and its alt text come from the profile', t => {
     site: data => { data.profile.photo = 'https://img.example.com/portfolio/2026/me.webp'; data.profile.photoAlt = 'Francis at a whiteboard'; }
   });
   buildContent({ outDir, contentDir });
-  assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard">/);
+  assert.match(read('index.html'), /<img src="https:\/\/img\.example\.com\/portfolio\/2026\/me\.webp" alt="Francis at a whiteboard" fetchpriority="high"[^>]*>/);
 });
 
 test('teammates render as links to their GitHub profiles', t => {
@@ -204,4 +204,16 @@ test('the contact form is a Netlify form with a honeypot and a noindex thank-you
   assert.match(form, /<input type="hidden" name="form-name" value="contact">/);
   for (const field of ['name', 'email', 'message']) assert.match(form, new RegExp(`name="${field}"[^>]*required`));
   assert.match(read('thanks.html'), /<meta name="robots" content="noindex">/);
+});
+
+test('fonts are self-hosted and robots.txt points at the sitemap', t => {
+  const { contentDir, outDir, read } = fixture(t, {});
+  buildContent({ outDir, contentDir });
+  assert.doesNotMatch(read('index.html'), /fonts\.googleapis|fonts\.gstatic/);
+  assert.match(read('index.html'), /<link rel="preload" href="\/assets\/fonts\/manrope-v23\.woff2" as="font"/);
+  assert.match(read('public/_headers'), /font-src 'self';/);
+  assert.match(read('public/robots.txt'), /^Sitemap: https:\/\/[^\n]+\/sitemap\.xml$/m);
+  for (const font of ['manrope-v23', 'dm-sans-v17', 'dm-mono-400-v16', 'dm-mono-500-v16']) {
+    assert.ok(existsSync(join(ROOT, 'src/public/assets/fonts', `${font}.woff2`)), font);
+  }
 });

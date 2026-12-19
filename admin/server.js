@@ -20,8 +20,8 @@ import { siteRoutes } from './routes/site.js';
 const CSP = [
   "default-src 'self'",
   "img-src 'self' https: data: blob:",
-  "style-src 'self' https://fonts.googleapis.com",
-  "font-src https://fonts.gstatic.com",
+  "style-src 'self'",
+  "font-src 'self'",
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",

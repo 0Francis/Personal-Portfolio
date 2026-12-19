@@ -55,8 +55,8 @@ function renderHead({ config, profile }, { title, description, path, type = 'web
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', imageUrl),
     `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(profile.name)}" href="/rss.xml">`,
-    '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    '<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<link rel="preload" href="/assets/fonts/manrope-v23.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/dm-sans-v17.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="/assets/css/site.css">',
     '<script type="module" src="/assets/js/site.js"></script>',
     config.analyticsToken && `<script defer src="${ANALYTICS_SCRIPT}" data-cf-beacon="${escapeHtml(JSON.stringify({ token: config.analyticsToken }))}"></script>`
@@ -71,8 +71,8 @@ export function renderHeaders({ config }) {
   const policy = [
     "default-src 'self'",
     `script-src 'self'${config.analyticsToken ? ` ${new URL(ANALYTICS_SCRIPT).origin}` : ''}`,
-    "style-src 'self' https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com',
+    "style-src 'self'",
+    "font-src 'self'",
     `img-src ${images.join(' ')}`,
     `connect-src 'self'${config.analyticsToken ? ' https://cloudflareinsights.com' : ''}`,
     "object-src 'none'",
@@ -219,6 +219,7 @@ export function buildContent({ outDir = BUILD_DIR, contentDir, srcDir = join(ROO
 
   files['public/sitemap.xml'] = renderSitemap(site);
   files['public/_headers'] = renderHeaders(site);
+  files['public/robots.txt'] = `User-agent: *\nAllow: /\nDisallow: /thanks.html\n\nSitemap: ${new URL('/sitemap.xml', site.config.siteUrl).href}\n`;
   files['public/rss.xml'] = renderRss(site);
 
   rmSync(outDir, { recursive: true, force: true });
