@@ -30,7 +30,9 @@ export const configSchema = z.strictObject({
   siteUrl: httpsUrl.refine(value => !value.endsWith('/'), 'must not end with a slash'),
   ogImage: z.string().regex(LOCAL_IMAGE).or(httpsUrl),
   // Hostnames images may be served from, e.g. the public R2 domain.
-  imageHosts: z.array(z.string().regex(/^[a-z0-9.-]+$/, 'must be a bare hostname'))
+  imageHosts: z.array(z.string().regex(/^[a-z0-9.-]+$/, 'must be a bare hostname')),
+  // Cloudflare Web Analytics site token (public by design). Leave out to load no analytics.
+  analyticsToken: z.string().regex(/^[a-f0-9]{32}$/i, 'must be the 32-character token from the Cloudflare snippet').optional()
 });
 
 /** Build the content schemas for a given image-host allowlist. */

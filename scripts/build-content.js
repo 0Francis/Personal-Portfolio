@@ -33,7 +33,7 @@ export function renderMarkdown(markdown) {
   });
 }
 
-function renderHead({ config, profile }, { title, description, path, type = 'website', image = config.ogImage }) {
+function renderHead({ config, profile }, { title, description, path, type = 'website', image = config.ogImage, noindex = false }) {
   const url = new URL(path, config.siteUrl).href;
   const imageUrl = new URL(image, config.siteUrl).href;
   const meta = (attribute, name, content) => `<meta ${attribute}="${name}" content="${escapeHtml(content)}">`;
@@ -42,6 +42,7 @@ function renderHead({ config, profile }, { title, description, path, type = 'web
     `<title>${escapeHtml(title)}</title>`,
     meta('name', 'description', description),
     meta('name', 'theme-color', '#f7f6ef'),
+    noindex && meta('name', 'robots', 'noindex'),
     `<link rel="canonical" href="${escapeHtml(url)}">`,
     meta('property', 'og:type', type),
     meta('property', 'og:site_name', profile.name),
@@ -57,8 +58,30 @@ function renderHead({ config, profile }, { title, description, path, type = 'web
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">',
     '<link rel="stylesheet" href="/assets/css/site.css">',
-    '<script type="module" src="/assets/js/site.js"></script>'
-  ].join('\n  ');
+    '<script type="module" src="/assets/js/site.js"></script>',
+    config.analyticsToken && `<script defer src="${ANALYTICS_SCRIPT}" data-cf-beacon="${escapeHtml(JSON.stringify({ token: config.analyticsToken }))}"></script>`
+  ].filter(Boolean).join('\n  ');
+}
+
+const ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
+
+/** Netlify _headers: the CSP is generated so it always allows the image hosts in config.json. */
+export function renderHeaders({ config }) {
+  const images = ["'self'", ...config.imageHosts.map(host => `https://${host}`)];
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self'${config.analyticsToken ? ` ${new URL(ANALYTICS_SCRIPT).origin}` : ''}`,
+    "style-src 'self' https://fonts.googleapis.com",
+    'font-src https://fonts.gstatic.com',
+    `img-src ${images.join(' ')}`,
+    `connect-src 'self'${config.analyticsToken ? ' https://cloudflareinsights.com' : ''}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    'upgrade-insecure-requests'
+  ].join('; ');
+  return `/*\n  Content-Security-Policy: ${policy}\n`;
 }
 
 function renderHeader({ profile, hasPosts }, { notesCurrent = false } = {}) {
@@ -182,7 +205,14 @@ export function buildContent({ outDir = BUILD_DIR, contentDir, srcDir = join(ROO
     });
   }
 
+  files['404.html'] = fill(template('404'), {
+    head: renderHead(site, { title: `Page not found | ${profile.name}`, description: 'This page does not exist.', path: '/404.html', noindex: true }),
+    header: renderHeader(site),
+    footer
+  });
+
   files['public/sitemap.xml'] = renderSitemap(site);
+  files['public/_headers'] = renderHeaders(site);
   files['public/rss.xml'] = renderRss(site);
 
   rmSync(outDir, { recursive: true, force: true });

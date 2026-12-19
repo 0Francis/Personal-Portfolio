@@ -19,14 +19,14 @@ npm run preview    # serve dist/
 ## How it works
 
 1. `content/` is the source of truth, checked against the schemas in `content/schema.js`. Invalid content fails the build.
-2. `scripts/build-content.js` renders the content into the `src/` templates, plus `/blog/<slug>/` pages, `sitemap.xml` and `rss.xml`.
+2. `scripts/build-content.js` renders the content into the `src/` templates, plus `/blog/<slug>/` pages, a 404 page, `sitemap.xml`, `rss.xml` and Netlify's `_headers`. The Content-Security-Policy in `_headers` is generated from `imageHosts`, so newly allowed image hosts are covered automatically.
 3. Vite bundles the result into `dist/`, which Netlify deploys.
 
 ## Project map
 
 - `content/site.json`: profile, projects and experience
 - `content/posts/<slug>.md`: one Markdown file per post
-- `content/config.json`: site URL, social preview image and allowed image hosts
+- `content/config.json`: site URL, social preview image, allowed image hosts, and the optional Cloudflare Web Analytics token (`analyticsToken`; without it no analytics script loads)
 - `src/`: page templates, styles and images
 - `scripts/`: validation and rendering
 - `admin/`: the local admin console (server, routes and UI)
@@ -76,7 +76,3 @@ Publish only ever commits files under `content/`. If `git push` needs a passphra
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL` | Image uploads. Without them, everything else still works. |
 | `GITHUB_TOKEN` | Optional. Raises the GitHub API limit above 60 requests an hour. |
 | `ADMIN_PORT` | Optional. Defaults to 4321. |
-
-## Migration in progress
-
-The previous admin (`admin.html`, `assets/`, `netlify/functions/`, `legacy/`) stays in the repo until the new setup is live, but it is no longer part of the built site.

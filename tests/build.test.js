@@ -161,3 +161,36 @@ test('teammates render as links to their GitHub profiles', t => {
   buildContent({ outDir, contentDir });
   assert.match(read('index.html'), /Built with <a href="https:\/\/github\.com\/ShanaGithu"[^>]*>@ShanaGithu<\/a>, <a href="https:\/\/github\.com\/Steve19Luyo"[^>]*>@Steve19Luyo<\/a>/);
 });
+
+test('the CSP allows only listed image hosts, and analytics only when a token is set', t => {
+  const plain = fixture(t, {});
+  buildContent({ outDir: plain.outDir, contentDir: plain.contentDir });
+  const headers = plain.read('public/_headers');
+  assert.match(headers, /img-src 'self';/);
+  assert.doesNotMatch(headers, /cloudflareinsights/);
+  assert.doesNotMatch(plain.read('index.html'), /cloudflareinsights/);
+
+  const token = 'a'.repeat(32);
+  const tracked = fixture(t, { config: data => { data.imageHosts = ['img.example.com']; data.analyticsToken = token; } });
+  buildContent({ outDir: tracked.outDir, contentDir: tracked.contentDir });
+  assert.match(tracked.read('public/_headers'), /img-src 'self' https:\/\/img\.example\.com;/);
+  assert.match(tracked.read('public/_headers'), /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(tracked.read('index.html'), new RegExp(`<script defer src="https://static\\.cloudflareinsights\\.com/beacon\\.min\\.js" data-cf-beacon="\\{&quot;token&quot;:&quot;${token}&quot;\\}"></script>`));
+});
+
+test('validation rejects a malformed analytics token', t => {
+  assert.match(problemsIn(fixture(t, { config: data => { data.analyticsToken = '<script>'; } }).contentDir), /analyticsToken/);
+});
+
+test('the 404 page is rendered and kept out of search', t => {
+  const { contentDir, outDir, read } = fixture(t, {});
+  buildContent({ outDir, contentDir });
+  assert.match(read('404.html'), /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(read('public/sitemap.xml'), /404/);
+});
+
+test('netlify.toml has no functions and hides /admin', () => {
+  const toml = readFileSync(join(ROOT, 'netlify.toml'), 'utf8');
+  assert.doesNotMatch(toml, /functions|\/api\//);
+  assert.match(toml, /from = "\/admin\*"[\s\S]*?status = 404/);
+});
